@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夜市套圈圈挑戰</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(180deg, #22162b 0%, #3d2147 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      color: #fff8ee;
+    }
+
+    .stall-card {
+      width: 100%;
+      max-width: 560px;
+      background: #4b233a;
+      border: 4px solid #f59e0b;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 25px;
+      color: #fde68a;
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #f3d5b5;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hud-box {
+      flex: 1;
+      background: #2c1222;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fef3c7;
+    }
+
+    /* 夜市攤位舞台 */
+    .board {
+      position: relative;
+      height: 360px;
+      border-radius: 18px;
+      border: 3px solid #fbbf24;
+      background: linear-gradient(180deg, #311738 0%, #562742 36%, #7d4e2d 36%, #9c663b 100%);
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+      margin-bottom: 14px;
+    }
+
+    /* 攤位燈泡裝飾 */
+    .lights {
+      position: absolute;
+      top: 8px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 10px #facc15;
+    }
+
+    /* 獎品格子 */
+    .prize {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: rgba(255, 250, 240, 0.16);
+      border: 1.5px dashed rgba(255, 248, 238, 0.45);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .prize:hover {
+      background: rgba(251, 191, 36, 0.28);
+      transform: translate(-50%, -54%) scale(1.05);
+    }
+
+    .prize.won {
+      background: rgba(34, 197, 94, 0.35);
+      border-color: #4ade80;
+    }
+
+    .prize .icon {
+      font-size: 30px;
+      line-height: 1.1;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.35));
+    }
+
+    .prize .pts {
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #fef08a;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 瞄準準星 */
+    .aim-ring {
+      position: absolute;
+      width: 56px;
+      height: 34px;
+      border: 3px dashed #38bdf8;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 6;
+    }
+
+    .aim-ring.visible {
+      opacity: 0.9;
+    }
+
+    /* 飛行的圈圈 */
+    .flying-ring {
+      position: absolute;
+      width: 58px;
+      height: 36px;
+      border: 6px solid #f43f5e;
+      box-shadow: inset 0 0 0 2px #fff, 0 4px 10px rgba(0,0,0,0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 10;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #f59e0b;
+      color: #261205;
+      box-shadow: 0 4px 0 #b45309;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .msg-box {
+      background: #2c1222;
+      border: 2px solid #d97706;
+      border-radius: 14px;
+      padding: 10px 14px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fef3c7;
+    }
+  </style>
+</head>
+<body>
+  <div class="stall-card">
+    <h1>⭕ 夜市套圈圈攤位</h1>
+    <p class="subtitle">在攤位上點選想套的獎品把圈圈丟出去！共有 8 個圈圈可以挑戰</p>
+
+    <div class="hud">
+      <div class="hud-box">剩餘圈圈：<span id="ringsLeft">8</span></div>
+      <div class="hud-box">已套中：<span id="hitCount">0</span> 個</div>
+      <div class="hud-box">總積分：<span id="score">0</span></div>
+    </div>
+
+    <div class="board" id="board">
+      <div class="lights">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
+      <div class="aim-ring" id="aimRing"></div>
+      <div class="flying-ring" id="flyingRing"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="restartBtn">重新開局</button>
+    </div>
+
+    <div class="msg-box" id="msgBox">
+      老闆喊聲：來喔來喔！瞄準想要的獎品點一下就把圈圈丟出去！
+    </div>
+  </div>
+
+  <script>
+    const PRIZES = [
+      { id: 'candy', icon: '🍬', name: '水果糖', pts: 15, x: 22, y: 46, hitRate: 0.78 },
+      { id: 'soda', icon: '🥤', name: '冰涼飲料', pts: 25, x: 50, y: 44, hitRate: 0.68 },
+      { id: 'donut', icon: '🍩', name: '甜甜圈', pts: 20, x: 78, y: 46, hitRate: 0.74 },
+      { id: 'duck', icon: '🦆', name: '小黃鴨', pts: 40, x: 25, y: 65, hitRate: 0.56 },
+      { id: 'bear', icon: '🧸', name: '迷你熊', pts: 50, x: 50, y: 63, hitRate: 0.48 },
+      { id: 'frog', icon: '🐸', name: '青蛙玩偶', pts: 45, x: 75, y: 65, hitRate: 0.52 },
+      { id: 'game', icon: '🎮', name: '掌機模型', pts: 70, x: 28, y: 84, hitRate: 0.36 },
+      { id: 'crown', icon: '👑', name: '夜市王冠', pts: 100, x: 50, y: 83, hitRate: 0.25 },
+      { id: 'trophy', icon: '🏆', name: '金盃大獎', pts: 85, x: 72, y: 84, hitRate: 0.32 }
+    ];
+
+    const board = document.getElementById('board');
+    const aimRing = document.getElementById('aimRing');
+    const flyingRing = document.getElementById('flyingRing');
+    const ringsLeftEl = document.getElementById('ringsLeft');
+    const hitCountEl = document.getElementById('hitCount');
+    const scoreEl = document.getElementById('score');
+    const restartBtn = document.getElementById('restartBtn');
+    const msgBox = document.getElementById('msgBox');
+
+    let ringsLeft = 8;
+    let hitCount = 0;
+    let score = 0;
+    let isThrowing = false;
+
+    function setMsg(text) {
+      msgBox.textContent = text;
+    }
+
+    function renderPrizes() {
+      board.querySelectorAll('.prize').forEach((el) => el.remove());
+
+      PRIZES.forEach((p) => {
+        const el = document.createElement('div');
+        el.className = 'prize';
+        el.style.left = p.x + '%';
+        el.style.top = p.y + '%';
+        el.dataset.id = p.id;
+        el.innerHTML = `
+          <div class="icon">${p.icon}</div>
+          <div class="pts">${p.name} +${p.pts}</div>
+        `;
+        board.appendChild(el);
+      });
+    }
+
+    function findNearestPrize(px, py) {
+      let best = null;
+      let bestDist = Infinity;
+
+      for (const p of PRIZES) {
+        const d = Math.hypot(px - p.x, py - p.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = p;
+        }
+      }
+      return bestDist <= 16 ? best : null;
+    }
+
+    function throwRingTo(px, py) {
+      if (isThrowing || ringsLeft <= 0) return;
+
+      isThrowing = true;
+      ringsLeft--;
+      ringsLeftEl.textContent = ringsLeft;
+
+      const rect = board.getBoundingClientRect();
+      const startX = rect.width * 0.5;
+      const startY = rect.height - 24;
+      const targetX = rect.width * (px / 100);
+      const targetY = rect.height * (py / 100);
+
+      const targetPrize = findNearestPrize(px, py);
+      const duration = 520;
+      const startTime = performance.now();
+
+      flyingRing.style.opacity = '1';
+      setMsg('圈圈飛出去囉～看會不會套中！');
+
+      function animateThrow(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // 拋物線：水平線性，垂直加上向上拱起的弧度
+        const ease = 1 - Math.pow(1 - t, 2);
+        const curX = startX + (targetX - startX) * ease;
+        const arcHeight = Math.sin(t * Math.PI) * 95;
+        const curY = startY + (targetY - startY) * ease - arcHeight;
+        const scale = 1.25 - t * 0.35;
+
+        flyingRing.style.left = curX + 'px';
+        flyingRing.style.top = curY + 'px';
+        flyingRing.style.transform = `translate(-50%, -50%) scale(${scale})`;
+
+        if (t < 1) {
+          requestAnimationFrame(animateThrow);
+        } else {
+          // 落地判定
+          flyingRing.style.top = targetY + 'px';
+          flyingRing.style.transform = 'translate(-50%, -50%) scale(0.92)';
+
+          const success = targetPrize ? Math.random() < targetPrize.hitRate : false;
+
+          if (success && targetPrize) {
+            hitCount++;
+            score += targetPrize.pts;
+            hitCountEl.textContent = hitCount;
+            scoreEl.textContent = score;
+
+            const prizeEl = board.querySelector(`.prize[data-id="${targetPrize.id}"]`);
+            if (prizeEl) {
+              prizeEl.classList.add('won');
+              setTimeout(() => prizeEl.classList.remove('won'), 700);
+            }
+            setMsg(`🎉 套中了「${targetPrize.name}」！獲得 ${targetPrize.pts} 分！`);
+          } else if (targetPrize) {
+            setMsg(`😅 差一點就套住「${targetPrize.name}」了，圈圈彈開啦！`);
+          } else {
+            setMsg('💨 丟到空地啦！下次瞄準獎品正中央再丟～');
+          }
+
+          setTimeout(() => {
+            flyingRing.style.opacity = '0';
+            isThrowing = false;
+
+            if (ringsLeft <= 0) {
+              setMsg(`🏮 8 個圈圈丟完囉！共套中 ${hitCount} 個、總分 ${score} 分！按「重新開局」再挑戰！`);
+            }
+          }, 420);
+        }
+      }
+
+      requestAnimationFrame(animateThrow);
+    }
+
+    board.addEventListener('mousemove', (e) => {
+      if (isThrowing || ringsLeft <= 0) {
+        aimRing.classList.remove('visible');
+        return;
+      }
+      const rect = board.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      aimRing.style.left = x + 'px';
+      aimRing.style.top = y + 'px';
+      aimRing.classList.add('visible');
+    });
+
+    board.addEventListener('mouseleave', () => {
+      aimRing.classList.remove('visible');
+    });
+
+    board.addEventListener('click', (e) => {
+      if (isThrowing || ringsLeft <= 0) return;
+      const rect = board.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * 100;
+      const py = ((e.clientY - rect.top) / rect.height) * 100;
+      throwRingTo(px, py);
+    });
+
+    function resetGame() {
+      ringsLeft = 8;
+      hitCount = 0;
+      score = 0;
+      isThrowing = false;
+      ringsLeftEl.textContent = ringsLeft;
+      hitCountEl.textContent = hitCount;
+      scoreEl.textContent = score;
+      flyingRing.style.opacity = '0';
+      renderPrizes();
+      setMsg('重新開局！點選攤位上的獎品，把圈圈丟出去吧！');
+    }
+
+    restartBtn.addEventListener('click', resetGame);
+
+    renderPrizes();
+  </script>
+</body>
+</html>

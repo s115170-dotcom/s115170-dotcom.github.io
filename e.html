@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>完美比例停格挑戰</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background-color: #fdf6ec;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .game-card {
+      background: #ffffff;
+      width: 420px;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(139, 94, 52, 0.15);
+      text-align: center;
+      border: 3px solid #e6ccb2;
+    }
+
+    h2 {
+      color: #6c462f;
+      margin-top: 0;
+    }
+
+    .desc {
+      color: #8c6d53;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* 進度條外框 */
+    .gauge-container {
+      position: relative;
+      width: 100%;
+      height: 40px;
+      background: linear-gradient(90deg, #ffe5d9 0%, #ffb5a7 25%, #ffd166 40%, #06d6a0 45%, #06d6a0 55%, #ffd166 60%, #ffb5a7 75%, #ffe5d9 100%);
+      border-radius: 20px;
+      border: 3px solid #6c462f;
+      overflow: hidden;
+      margin: 25px 0;
+      box-sizing: border-box;
+    }
+
+    /* 目標綠色黃金區標示線 */
+    .target-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #8c6d53;
+      margin-top: -18px;
+      margin-bottom: 20px;
+      padding: 0 4px;
+    }
+
+    /* 移動的指針 */
+    .pointer {
+      position: absolute;
+      top: 0;
+      left: 0%;
+      width: 10px;
+      height: 100%;
+      background-color: #3d2c2e;
+      border-radius: 4px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 6px rgba(0,0,0,0.4);
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      background-color: #b08968;
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: #9c7454;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-stop {
+      background-color: #e07a5f;
+    }
+
+    .btn-stop:hover {
+      background-color: #c9664c;
+    }
+
+    /* 結果訊息框 */
+    .result-box {
+      margin-top: 20px;
+      min-height: 65px;
+      padding: 12px;
+      border-radius: 12px;
+      background-color: #faf3e8;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .result-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .result-comment {
+      font-size: 14px;
+      color: #5c4033;
+    }
+
+    .score-board {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #7f5539;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-card">
+    <h2>🥤 黃金比例停格挑戰</h2>
+    <p class="desc">抓準時機按下「停止！」，把指針停在正中間的綠色區域</p>
+
+    <div class="gauge-container">
+      <div class="pointer" id="pointer"></div>
+    </div>
+    <div class="target-label">
+      <span>太淡</span>
+      <span style="color:#059669; font-weight:bold;">▲ 黃金比例 ▲</span>
+      <span>太甜</span>
+    </div>
+
+    <button class="btn" id="actionBtn">開始倒飲料！</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="result-title" id="resultTitle" style="color: #8c6d53;">準備好了嗎？</div>
+      <div class="result-comment" id="resultComment">點擊按鈕或按「空白鍵」也可以操作喔！</div>
+    </div>
+
+    <div class="score-board">
+      黃金比例連勝：<span id="streak">0</span> 杯 ｜ 最佳紀錄：<span id="bestStreak">0</span> 杯
+    </div>
+  </div>
+
+  <script>
+    const pointer = document.getElementById('pointer');
+    const actionBtn = document.getElementById('actionBtn');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultComment = document.getElementById('resultComment');
+    const streakEl = document.getElementById('streak');
+    const bestStreakEl = document.getElementById('bestStreak');
+
+    let isRunning = false;
+    let position = 0;      // 指針位置 0 ~ 100 (%)
+    let direction = 1;     // 1 往右, -1 往左
+    let speed = 1.6;       // 移動速度（越大越快）
+    let animationId = null;
+
+    let streak = 0;
+    let bestStreak = 0;
+
+    // 動畫更新迴圈
+    function updatePointer() {
+      if (!isRunning) return;
+
+      position += direction * speed;
+
+      // 碰到邊界就反彈
+      if (position >= 100) {
+        position = 100;
+        direction = -1;
+      } else if (position <= 0) {
+        position = 0;
+        direction = 1;
+      }
+
+      pointer.style.left = position + '%';
+      animationId = requestAnimationFrame(updatePointer);
+    }
+
+    // 開始遊戲
+    function startGame() {
+      isRunning = true;
+      position = 0;
+      direction = 1;
+      // 連勝越多，速度稍微變快增加挑戰性
+      speed = 1.6 + Math.min(streak * 0.25, 2.0);
+
+      actionBtn.textContent = '停止！';
+      actionBtn.classList.add('btn-stop');
+      resultTitle.textContent = '倒飲料中...';
+      resultTitle.style.color = '#6c462f';
+      resultComment.textContent = '專心盯著綠色區域！';
+
+      animationId = requestAnimationFrame(updatePointer);
+    }
+
+    // 停止並判定結果
+    function stopGame() {
+      isRunning = false;
+      cancelAnimationFrame(animationId);
+
+      actionBtn.textContent = '再調一杯！';
+      actionBtn.classList.remove('btn-stop');
+
+      // 判定區間 (對應 CSS 背景漸層顏色)
+      if (position >= 45 && position <= 55) {
+        // 綠色正中央
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        resultTitle.textContent = '✨ 黃金比例！';
+        resultTitle.style.color = '#059669';
+        resultComment.textContent = '客人喝了一口直接原地昇天，給你五星好評！';
+      } else if (position >= 38 && position < 45) {
+        // 偏左一點（黃色）
+        streak = 0;
+        resultTitle.textContent = '😅 差一點點！（偏淡）';
+        resultTitle.style.color = '#d97706';
+        resultComment.textContent = '還算順口啦，但茶味有點像加了色素的水。';
+      } else if (position > 55 && position <= 62) {
+        // 偏右一點（黃色）
+        streak = 0;
+        resultTitle.textContent = '😅 差一點點！（偏甜）';
+        resultTitle.style.color = '#d97706';
+        resultComment.textContent = '喝起來挺爽的，但熱量表已經開始微微發抖了。';
+      } else if (position < 38) {
+        // 很左邊（紅/橘）
+        streak = 0;
+        resultTitle.textContent = '💧 太淡了像白開水！';
+        resultTitle.style.color = '#dc2626';
+        resultComment.textContent = '客人懷疑你是不是直接拿水龍頭裝給他的...';
+      } else {
+        // 很右邊（紅/橘）
+        streak = 0;
+        resultTitle.textContent = '🐜 甜到螞蟻都來搬家！';
+        resultTitle.style.color = '#dc2626';
+        resultComment.textContent = '這不是手搖飲，這是液態方糖吧！';
+      }
+
+      streakEl.textContent = streak;
+      bestStreakEl.textContent = bestStreak;
+    }
+
+    // 點擊按鈕事件
+    actionBtn.addEventListener('click', () => {
+      if (isRunning) {
+        stopGame();
+      } else {
+        startGame();
+      }
+    });
+
+    // 支援空白鍵遊玩，手感更像音遊！
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault(); // 防止網頁往下捲動
+        actionBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>

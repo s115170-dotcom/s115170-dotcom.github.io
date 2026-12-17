@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夜市鹹酥雞夾夾樂</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(180deg, #fff5e4 0%, #f5dfc1 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      color: #422915;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 680px;
+      background: #fffdf9;
+      border: 3px solid #d9a066;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 16px 36px rgba(102, 59, 20, 0.16);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      color: #7c3f10;
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #8f5c31;
+    }
+
+    /* 狀態列 */
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hud-item {
+      background: #fff2dc;
+      border: 1.5px solid #e7c08e;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-weight: bold;
+      font-size: 15px;
+      color: #6b3b13;
+    }
+
+    /* 客人點餐單 */
+    .order-box {
+      background: #fff8eb;
+      border: 2px dashed #d48c45;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 15px;
+    }
+
+    .order-tag {
+      background: #f59e0b;
+      color: #fff;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .order-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .order-pill {
+      background: #ffffff;
+      border: 1.5px solid #d9a066;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-weight: bold;
+      color: #5c3310;
+    }
+
+    .order-pill.done {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+      text-decoration: line-through;
+    }
+
+    /* 炸物攤舞台 */
+    .stage {
+      position: relative;
+      height: 290px;
+      background: linear-gradient(180deg, #fffaf0 0%, #f3e0c2 62%, #d99b52 62%, #b8732a 100%);
+      border: 3px solid #9c5b22;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    /* 軌道 */
+    .rail {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #7c4a1d;
+    }
+
+    /* 夾子本體 */
+    .claw-arm {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      width: 4px;
+      height: 36px;
+      background: #3f3f46;
+      transform: translateX(-50%);
+      z-index: 5;
+      transition: height 0.22s ease-in-out;
+    }
+
+    .claw-head {
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 28px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .grabbed-item {
+      position: absolute;
+      bottom: -52px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 32px;
+      pointer-events: none;
+    }
+
+    /* 炸物盆區域 */
+    .tray-label {
+      position: absolute;
+      top: 63%;
+      left: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff6e5;
+      opacity: 0.9;
+    }
+
+    .tray {
+      position: absolute;
+      bottom: 12px;
+      left: 16px;
+      right: 16px;
+      height: 82px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .food-slot {
+      flex: 1;
+      height: 76px;
+      background: rgba(255, 248, 232, 0.92);
+      border: 2px solid #8c4f19;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 -4px 0 rgba(168, 100, 32, 0.2);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .food-slot .emoji {
+      font-size: 30px;
+      line-height: 1.1;
+    }
+
+    .food-slot .name {
+      font-size: 11px;
+      font-weight: bold;
+      color: #5a3210;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .food-slot.empty {
+      opacity: 0.2;
+      transform: scale(0.92);
+    }
+
+    /* 操作按鈕 */
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 26px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+    }
+
+    .btn-grab {
+      background: #ea580c;
+      color: #fff;
+      box-shadow: 0 4px 0 #9a3412;
+      flex: 1;
+      max-width: 240px;
+    }
+
+    .btn-grab:hover:not(:disabled) {
+      background: #c2410c;
+    }
+
+    .btn-grab:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-start {
+      background: #0f766e;
+      color: #fff;
+      box-shadow: 0 4px 0 #115e59;
+    }
+
+    .btn-start:hover {
+      background: #0d9488;
+    }
+
+    /* 吐槽評語區 */
+    .feedback-box {
+      background: #fff2dc;
+      border: 1.5px solid #e7c08e;
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: bold;
+      color: #5c3310;
+    }
+
+    .feedback-good {
+      color: #15803d;
+      background: #ecfdf5;
+      border-color: #86efac;
+    }
+
+    .feedback-bad {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>🍗 夜市鹹酥雞夾夾樂</h1>
+    <p class="subtitle">抓準夾子位置按下「下夾！」或空白鍵，小心焦掉的雞排、路過的貓跟整顆蒜頭！</p>
+
+    <div class="hud">
+      <div class="hud-item">分數：<span id="score">0</span></div>
+      <div class="hud-item">完成紙袋：<span id="bags">0</span> 袋</div>
+      <div class="hud-item">剩餘時間：<span id="timeLeft">60</span>s</div>
+    </div>
+
+    <div class="order-box">
+      <span class="order-tag">客人點餐</span>
+      <div class="order-list" id="orderList">按下「開始營業」接第一張單！</div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="rail"></div>
+      <div class="claw-arm" id="clawArm">
+        <div class="claw-head">🥢</div>
+        <div class="grabbed-item" id="grabbedItem"></div>
+      </div>
+
+      <div class="tray-label">炸物盆</div>
+      <div class="tray" id="tray"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-grab" id="grabBtn" disabled>下夾！（空白鍵）</button>
+      <button class="btn btn-start" id="startBtn">開始營業</button>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox">
+      準備好了嗎？按下「開始營業」，60 秒內幫客人夾出越多正確炸物越高分！
+    </div>
+  </div>
+
+  <script>
+    const NORMAL_FOODS = [
+      { id: 'chicken', emoji: '🍗', name: '雞排' },
+      { id: 'tempura', emoji: '🍢', name: '甜不辣' },
+      { id: 'blood', emoji: '⬛', name: '米血' },
+      { id: 'beans', emoji: '🫛', name: '四季豆' },
+      { id: 'squid', emoji: '🍡', name: '花枝丸' },
+      { id: 'basil', emoji: '🌿', name: '九層塔' }
+    ];
+
+    const TRAPS = [
+      {
+        id: 'burnt',
+        emoji: '🖤',
+        name: '焦掉雞排',
+        penalty: -15,
+        roast: '🔥 這是炸過頭焦掉的雞排啦！拿去烤肉當木炭還差不多，扣 15 分！'
+      },
+      {
+        id: 'cat',
+        emoji: '🐱',
+        name: '路過的貓',
+        penalty: -20,
+        roast: '喵！！你夾到隔壁阿伯養的橘貓了啦！快放牠下來，扣 20 分！'
+      },
+      {
+        id: 'garlic',
+        emoji: '🧄',
+        name: '整顆蒜頭',
+        penalty: -10,
+        roast: '🧛 客人沒有要變吸血鬼剋星啦！這是整顆蒜頭，扣 10 分！'
+      }
+    ];
+
+    const clawArm = document.getElementById('clawArm');
+    const grabbedItemEl = document.getElementById('grabbedItem');
+    const trayEl = document.getElementById('tray');
+    const orderListEl = document.getElementById('orderList');
+    const scoreEl = document.getElementById('score');
+    const bagsEl = document.getElementById('bags');
+    const timeLeftEl = document.getElementById('timeLeft');
+    const grabBtn = document.getElementById('grabBtn');
+    const startBtn = document.getElementById('startBtn');
+    const feedbackBox = document.getElementById('feedbackBox');
+
+    const SLOT_COUNT = 6;
+    let traySlots = [];
+    let currentOrder = [];
+    let score = 0;
+    let bags = 0;
+    let timeLeft = 60;
+    let timerId = null;
+    let animId = null;
+
+    let isPlaying = false;
+    let isGrabbing = false;
+    let clawPct = 50; // 8 ~ 92%
+    let clawDir = 1;
+    let clawSpeed = 0.72;
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function setFeedback(text, type = '') {
+      feedbackBox.textContent = text;
+      feedbackBox.className = 'feedback-box';
+      if (type === 'good') feedbackBox.classList.add('feedback-good');
+      if (type === 'bad') feedbackBox.classList.add('feedback-bad');
+    }
+
+    function generateOrder() {
+      const shuffled = [...NORMAL_FOODS].sort(() => Math.random() - 0.5);
+      currentOrder = shuffled.slice(0, 3).map((item) => ({
+        ...item,
+        done: false
+      }));
+      renderOrder();
+      ensureOrderItemsInTray();
+    }
+
+    function renderOrder() {
+      orderListEl.innerHTML = '';
+      currentOrder.forEach((item) => {
+        const pill = document.createElement('span');
+        pill.className = 'order-pill' + (item.done ? ' done' : '');
+        pill.textContent = `${item.emoji} ${item.name}`;
+        orderListEl.appendChild(pill);
+      });
+    }
+
+    function createTraySlot(item) {
+      return { ...item };
+    }
+
+    function initTray() {
+      traySlots = [];
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const isTrap = Math.random() < 0.25;
+        traySlots.push(createTraySlot(isTrap ? pickRandom(TRAPS) : pickRandom(NORMAL_FOODS)));
+      }
+      ensureOrderItemsInTray();
+      renderTray();
+    }
+
+    // 確保客人還沒夾到的東西至少在盆子裡出現一次
+    function ensureOrderItemsInTray() {
+      const needed = currentOrder.filter((o) => !o.done);
+      needed.forEach((item) => {
+        const exists = traySlots.some((slot) => slot && slot.id === item.id);
+        if (!exists && traySlots.length > 0) {
+          const replaceIdx = Math.floor(Math.random() * traySlots.length);
+          traySlots[replaceIdx] = createTraySlot(item);
+        }
+      });
+    }
+
+    function renderTray() {
+      trayEl.innerHTML = '';
+      traySlots.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'food-slot' + (item ? '' : ' empty');
+        if (item) {
+          div.innerHTML = `
+            <div class="emoji">${item.emoji}</div>
+            <div class="name">${item.name}</div>
+          `;
+        }
+        trayEl.appendChild(div);
+      });
+    }
+
+    function updateClaw() {
+      if (!isPlaying) return;
+
+      if (!isGrabbing) {
+        clawPct += clawDir * clawSpeed;
+        if (clawPct >= 92) {
+          clawPct = 92;
+          clawDir = -1;
+        } else if (clawPct <= 8) {
+          clawPct = 8;
+          clawDir = 1;
+        }
+        clawArm.style.left = clawPct + '%';
+      }
+
+      animId = requestAnimationFrame(updateClaw);
+    }
+
+    function getTargetSlotIndex() {
+      // 將 8%~92% 對應到 0~5 格
+      const normalized = (clawPct - 8) / (92 - 8);
+      const idx = Math.floor(normalized * SLOT_COUNT);
+      return Math.max(0, Math.min(SLOT_COUNT - 1, idx));
+    }
+
+    function dropClaw() {
+      if (!isPlaying || isGrabbing) return;
+      isGrabbing = true;
+      grabBtn.disabled = true;
+
+      const idx = getTargetSlotIndex();
+      clawArm.style.height = '188px';
+
+      setTimeout(() => {
+        const picked = traySlots[idx];
+        if (picked) {
+          grabbedItemEl.textContent = picked.emoji;
+          traySlots[idx] = null;
+          renderTray();
+        }
+
+        // 收回夾子
+        clawArm.style.height = '36px';
+
+        setTimeout(() => {
+          grabbedItemEl.textContent = '';
+
+          if (picked) {
+            handlePickedItem(picked, idx);
+          }
+
+          // 補上新食材（有機率出現陷阱）
+          const isTrap = Math.random() < 0.28;
+          traySlots[idx] = createTraySlot(isTrap ? pickRandom(TRAPS) : pickRandom(NORMAL_FOODS));
+          ensureOrderItemsInTray();
+          renderTray();
+
+          isGrabbing = false;
+          if (isPlaying) {
+            grabBtn.disabled = false;
+          }
+        }, 250);
+      }, 240);
+    }
+
+    function handlePickedItem(item) {
+      // 檢查是不是陷阱
+      const trapMatch = TRAPS.find((t) => t.id === item.id);
+      if (trapMatch) {
+        score = Math.max(0, score + trapMatch.penalty);
+        scoreEl.textContent = score;
+        setFeedback(trapMatch.roast, 'bad');
+        return;
+      }
+
+      // 檢查是不是客人點的
+      const orderItem = currentOrder.find((o) => o.id === item.id && !o.done);
+      if (orderItem) {
+        orderItem.done = true;
+        score += 20;
+        scoreEl.textContent = score;
+        renderOrder();
+
+        const allDone = currentOrder.every((o) => o.done);
+        if (allDone) {
+          bags++;
+          bagsEl.textContent = bags;
+          score += 30;
+          scoreEl.textContent = score;
+          clawSpeed = Math.min(1.45, clawSpeed + 0.08);
+          setFeedback('🎉 整袋裝好出餐！客人大讚老闆超神，額外 +30 分！', 'good');
+          generateOrder();
+          renderTray();
+        } else {
+          setFeedback(`✅ 精準夾到「${item.name}」！+20 分！`, 'good');
+        }
+      } else {
+        score = Math.max(0, score - 5);
+        scoreEl.textContent = score;
+        setFeedback(`😅 客人沒有點「${item.name}」啦！老闆自己吃掉，-5 分。`, 'bad');
+      }
+    }
+
+    function startGame() {
+      cancelAnimationFrame(animId);
+      clearInterval(timerId);
+
+      isPlaying = true;
+      isGrabbing = false;
+      score = 0;
+      bags = 0;
+      timeLeft = 60;
+      clawPct = 50;
+      clawDir = 1;
+      clawSpeed = 0.72;
+
+      scoreEl.textContent = '0';
+      bagsEl.textContent = '0';
+      timeLeftEl.textContent = '60';
+      grabBtn.disabled = false;
+      startBtn.textContent = '重新營業';
+      clawArm.style.height = '36px';
+      grabbedItemEl.textContent = '';
+
+      initTray();
+      generateOrder();
+      renderTray();
+      setFeedback('開張啦！快幫客人把紙袋裝滿吧！');
+
+      animId = requestAnimationFrame(updateClaw);
+
+      timerId = setInterval(() => {
+        timeLeft--;
+        timeLeftEl.textContent = timeLeft;
+
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      isPlaying = false;
+      isGrabbing = false;
+      cancelAnimationFrame(animId);
+      clearInterval(timerId);
+      grabBtn.disabled = true;
+
+      let rank = '';
+      if (score >= 220) {
+        rank = '夜市夾王！排隊人潮已經繞地球半圈了！';
+      } else if (score >= 120) {
+        rank = '熟練鹹酥雞老闆！手腳俐落沒話說！';
+      } else {
+        rank = '今天大概是剛學夾東西，小心別再夾到橘貓啦！';
+      }
+
+      setFeedback(`⏰ 打烊囉！最終分數 ${score} 分（共完成 ${bags} 袋）｜${rank}`, 'good');
+    }
+
+    startBtn.addEventListener('click', startGame);
+    grabBtn.addEventListener('click', dropClaw);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && isPlaying) {
+        e.preventDefault();
+        dropClaw();
+      }
+    });
+  </script>
+</body>
+</html>

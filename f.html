@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>翻牌記憶力挑戰</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(180deg, #f4f7fb 0%, #e6eef8 100%);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #1e293b;
+    }
+
+    .game-box {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 24px;
+      border: 1px solid #dbe4f0;
+      box-shadow: 0 14px 32px rgba(30, 41, 59, 0.08);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f1f5f9;
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    .restart-btn {
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .restart-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .restart-btn:active {
+      transform: scale(0.96);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      perspective: 900px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card.flipped,
+    .card.matched {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #1d4ed8;
+      font-size: 26px;
+    }
+
+    .card-front {
+      background: #f8fafc;
+      transform: rotateY(180deg);
+      box-shadow: inset 0 0 0 2px #e2e8f0;
+    }
+
+    .card.matched .card-front {
+      background: #ecfdf5;
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+
+    .emoji {
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .status-box {
+      background: #f1f5f9;
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #1e293b;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-box">
+    <h1>翻牌記憶力挑戰</h1>
+    <p class="subtitle">翻開卡片找出成對圖案，用最少步數完成挑戰！</p>
+
+    <div class="hud">
+      <div>配對：<span id="matchedCount">0</span> / 8</div>
+      <div>步數：<span id="movesCount">0</span></div>
+      <div>時間：<span id="timerCount">0</span>s</div>
+      <button class="restart-btn" id="restartBtn">重新開始</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="status-box" id="statusBox">
+      點擊任意卡片開始計時！
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      { id: 'sun', emoji: '☀️' },
+      { id: 'moon', emoji: '🌙' },
+      { id: 'star', emoji: '⭐' },
+      { id: 'cloud', emoji: '☁️' },
+      { id: 'bolt', emoji: '⚡' },
+      { id: 'leaf', emoji: '🍃' },
+      { id: 'wave', emoji: '🌊' },
+      { id: 'mountain', emoji: '⛰️' }
+    ];
+
+    const gridEl = document.getElementById('grid');
+    const matchedCountEl = document.getElementById('matchedCount');
+    const movesCountEl = document.getElementById('movesCount');
+    const timerCountEl = document.getElementById('timerCount');
+    const statusBoxEl = document.getElementById('statusBox');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+    let matchedPairs = 0;
+    let moves = 0;
+    let seconds = 0;
+    let timerId = null;
+    let gameStarted = false;
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startTimer() {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        seconds++;
+        timerCountEl.textContent = seconds;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    function getRankComment(totalMoves, totalSec) {
+      if (totalMoves <= 12 && totalSec <= 25) {
+        return '記憶力滿分！反應超快！';
+      }
+      if (totalMoves <= 18 && totalSec <= 40) {
+        return '表現很棒！節奏抓得不錯。';
+      }
+      return '順利完成！再玩一次挑戰更少步數吧。';
+    }
+
+    function initGame() {
+      stopTimer();
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+      matchedPairs = 0;
+      moves = 0;
+      seconds = 0;
+      gameStarted = false;
+
+      matchedCountEl.textContent = '0';
+      movesCountEl.textContent = '0';
+      timerCountEl.textContent = '0';
+      statusBoxEl.textContent = '點擊任意卡片開始計時！';
+
+      const deck = shuffle([...ITEMS, ...ITEMS]);
+      gridEl.innerHTML = '';
+
+      deck.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.id = item.id;
+        card.dataset.index = index;
+
+        card.innerHTML = `
+          <div class="card-face card-back">✦</div>
+          <div class="card-face card-front">
+            <div class="emoji">${item.emoji}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => handleCardClick(card));
+        gridEl.appendChild(card);
+      });
+    }
+
+    function handleCardClick(card) {
+      if (lockBoard) return;
+      if (card === firstCard) return;
+      if (card.classList.contains('matched')) return;
+
+      if (!gameStarted) {
+        gameStarted = true;
+        startTimer();
+      }
+
+      card.classList.add('flipped');
+
+      if (!firstCard) {
+        firstCard = card;
+        statusBoxEl.textContent = '尋找另一張相同的圖案吧！';
+        return;
+      }
+
+      secondCard = card;
+      moves++;
+      movesCountEl.textContent = moves;
+      lockBoard = true;
+
+      const isMatch = firstCard.dataset.id === secondCard.dataset.id;
+
+      if (isMatch) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        matchedPairs++;
+        matchedCountEl.textContent = matchedPairs;
+        statusBoxEl.textContent = '配對成功！';
+
+        resetSelection();
+
+        if (matchedPairs === ITEMS.length) {
+          stopTimer();
+          statusBoxEl.textContent = `全部完成！共 ${moves} 步、${seconds} 秒｜${getRankComment(moves, seconds)}`;
+        }
+      } else {
+        statusBoxEl.textContent = '還沒配對到，記住位置再試一次！';
+        setTimeout(() => {
+          firstCard.classList.remove('flipped');
+          secondCard.classList.remove('flipped');
+          resetSelection();
+        }, 750);
+      }
+    }
+
+    function resetSelection() {
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+    }
+
+    restartBtn.addEventListener('click', initGame);
+
+    initGame();
+  </script>
+</body>
+</html>

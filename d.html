@@ -55,7 +55,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      z-index: 5;
+      z-index: 6;
     }
 
     /* 5 步驟進度指示 */
@@ -65,7 +65,7 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       margin-bottom: 18px;
-      z-index: 5;
+      z-index: 6;
     }
     .step-pill {
       background: rgba(255, 255, 255, 0.75);
@@ -96,7 +96,7 @@
       max-width: 240px;
       margin-bottom: 12px;
       display: none;
-      z-index: 5;
+      z-index: 6;
     }
     .cook-meter-wrap.show {
       display: block;
@@ -123,7 +123,34 @@
       transition: width 0.12s linear;
     }
 
-    /* 煎台圓盤 */
+    /* 煎台與上方倒醬流 */
+    .griddle-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+    .sauce-pour-stream {
+      position: absolute;
+      top: -45px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 0;
+      background: var(--sauce-color, #4a2511);
+      border-radius: 0 0 10px 10px;
+      opacity: 0;
+      z-index: 7;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      transition: height 0.22s ease, opacity 0.18s ease;
+    }
+    .sauce-pour-stream.pouring {
+      height: 145px;
+      opacity: 0.95;
+    }
+
     .griddle {
       width: 232px;
       height: 232px;
@@ -137,7 +164,6 @@
       position: relative;
       cursor: pointer;
       user-select: none;
-      z-index: 3;
     }
     .griddle.hot::after {
       content: "🔥";
@@ -168,9 +194,11 @@
       justify-content: center;
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.25s ease,
-                  background-color 0.25s ease,
+                  background 0.25s ease,
                   border-color 0.25s ease,
-                  border-radius 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
+                  border-radius 0.55s cubic-bezier(0.34, 1.45, 0.64, 1),
+                  width 0.55s cubic-bezier(0.34, 1.45, 0.64, 1),
+                  height 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
       overflow: hidden;
       box-shadow: inset 0 0 14px rgba(180, 83, 9, 0.18);
     }
@@ -178,10 +206,29 @@
       transform: scale(1);
       opacity: 1;
     }
-    .crepe.folded {
-      border-radius: 95% 15% 95% 15% / 95% 15% 95% 15%;
-      transform: scale(0.92) rotate(-18deg);
-      box-shadow: 0 8px 18px rgba(67, 40, 24, 0.28);
+
+    /* 捲起來包住內餡：變圓筒/錐捲狀，並用外層餅皮色蓋住內餡 */
+    .crepe.rolled {
+      width: 126px;
+      height: 204px;
+      border-radius: 56px 56px 26px 26px / 24px 24px 36px 36px;
+      transform: rotate(-16deg) scale(1);
+      box-shadow: 0 10px 22px rgba(67, 40, 24, 0.32), inset -14px 0 18px rgba(0, 0, 0, 0.16);
+    }
+    .crepe.rolled::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--outer-shell, linear-gradient(90deg, rgba(255,255,255,0.18), transparent 45%, rgba(0,0,0,0.14)));
+      border-radius: inherit;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .crepe.rolled .fillings-layer,
+    .crepe.rolled .sauce-layer {
+      opacity: 0 !important;
+      transform: scale(0.4);
+      transition: opacity 0.22s ease, transform 0.35s ease;
     }
 
     /* 餡料層與造型 */
@@ -191,6 +238,7 @@
       height: 100%;
       z-index: 2;
       pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s ease;
     }
     .item-piece {
       position: absolute;
@@ -315,28 +363,56 @@
       box-shadow: 9px 5px 0 rgba(180, 83, 9, 0.25);
     }
 
-    /* 醬汁層 */
+    /* 淋醬展示層：醬汁底＋螺旋線 */
     .sauce-layer {
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.35s ease, transform 0.35s ease;
       pointer-events: none;
       z-index: 3;
     }
     .sauce-layer.show {
       opacity: 1;
     }
-    .sauce-drizzle {
+    .sauce-base-pool {
       position: absolute;
       inset: 14%;
       border-radius: 50%;
-      border: 5px dashed transparent;
-      animation: drizzleSpin 0.5s ease forwards;
+      background: var(--sauce-base, transparent);
+      transform: scale(0.2);
+      opacity: 0;
+      animation: poolSpread 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes drizzleSpin {
-      from { transform: scale(0.45) rotate(-45deg); opacity: 0; }
-      to { transform: scale(1) rotate(0deg); opacity: 0.92; }
+    @keyframes poolSpread {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .sauce-swirl-outer {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border-top: 6px solid var(--sauce-color);
+      border-right: 6px solid var(--sauce-color);
+      border-bottom: 4px solid transparent;
+      border-left: 4px solid transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+      animation: saucePourIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+    .sauce-swirl-inner {
+      position: absolute;
+      inset: 30%;
+      border-radius: 50%;
+      border-top: 5px solid var(--sauce-color);
+      border-left: 5px solid var(--sauce-color);
+      border-bottom: 3px solid transparent;
+      border-right: 3px solid transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.24));
+      animation: saucePourIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+    @keyframes saucePourIn {
+      0% { transform: scale(0.3) rotate(-65deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
     }
 
     .hint-text {
@@ -478,7 +554,7 @@
       <div class="step-pill" id="pill2">2. 煎烤</div>
       <div class="step-pill" id="pill3">3. 放餡料</div>
       <div class="step-pill" id="pill4">4. 淋醬</div>
-      <div class="step-pill" id="pill5">5. 摺疊</div>
+      <div class="step-pill" id="pill5">5. 捲起</div>
     </div>
 
     <div class="cook-meter-wrap" id="cookMeterWrap">
@@ -491,10 +567,13 @@
       </div>
     </div>
 
-    <div class="griddle" id="griddle" onclick="handleGriddleClick(event)">
-      <div class="crepe" id="crepe">
-        <div class="fillings-layer" id="fillingsLayer"></div>
-        <div class="sauce-layer" id="sauceLayer"></div>
+    <div class="griddle-wrap">
+      <div class="sauce-pour-stream" id="saucePourStream"></div>
+      <div class="griddle" id="griddle" onclick="handleGriddleClick(event)">
+        <div class="crepe" id="crepe">
+          <div class="fillings-layer" id="fillingsLayer"></div>
+          <div class="sauce-layer" id="sauceLayer"></div>
+        </div>
       </div>
     </div>
 
@@ -530,10 +609,10 @@
     <div class="option-group">
       <label class="title">淋醬選擇（步驟 4 淋上去）</label>
       <div class="btn-group" id="sauceGroup">
-        <button class="choice" data-name="不加醬" data-color="transparent" data-cal="0">不加醬</button>
-        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-cal="75">🍫 巧克力醬</button>
-        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-cal="70">🍯 焦糖醬</button>
-        <button class="choice" data-name="煉乳" data-color="#fefce8" data-cal="90">🥛 煉乳</button>
+        <button class="choice" data-name="不加醬" data-color="transparent" data-base="transparent" data-cal="0">不加醬</button>
+        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-base="rgba(74, 37, 17, 0.34)" data-cal="75">🍫 巧克力醬</button>
+        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-base="rgba(217, 119, 6, 0.34)" data-cal="70">🍯 焦糖醬</button>
+        <button class="choice" data-name="煉乳" data-color="#fffbeb" data-base="rgba(255, 251, 235, 0.52)" data-cal="90">🥛 煉乳</button>
       </div>
     </div>
 
@@ -569,7 +648,7 @@
     dough: { name: "原味奶香餅皮", cal: 140 },
     selectedFillingKey: "strawberry",
     placedFillings: [],
-    sauce: { name: "巧克力醬", color: "#4a2511", cal: 75 },
+    sauce: { name: "巧克力醬", color: "#4a2511", base: "rgba(74, 37, 17, 0.34)", cal: 75 },
     sauceApplied: false,
     cookProgress: 0,
     isCooking: false
@@ -582,6 +661,7 @@
   const crepe = document.getElementById("crepe");
   const fillingsLayer = document.getElementById("fillingsLayer");
   const sauceLayer = document.getElementById("sauceLayer");
+  const saucePourStream = document.getElementById("saucePourStream");
   const hintText = document.getElementById("hintText");
   const stepControls = document.getElementById("stepControls");
   const cookMeterWrap = document.getElementById("cookMeterWrap");
@@ -610,6 +690,7 @@
     state.sauce = {
       name: e.target.dataset.name,
       color: e.target.dataset.color,
+      base: e.target.dataset.base,
       cal: Number(e.target.dataset.cal)
     };
   });
@@ -729,7 +810,7 @@
     renderControls();
     updateStepPills();
     badge.innerText = "步驟 4：選好淋醬，按「淋上醬汁」或點餅皮";
-    hintText.innerText = "淋完醬汁就可以準備摺疊出餐囉！";
+    hintText.innerText = "醬汁會從上方倒下來鋪成一層底，接著就能捲起來囉！";
   }
 
   function applySauce() {
@@ -738,25 +819,36 @@
     sauceLayer.innerHTML = "";
 
     if (state.sauce.color !== "transparent") {
-      const drizzle = document.createElement("div");
-      drizzle.className = "sauce-drizzle";
-      drizzle.style.borderColor = state.sauce.color;
-      sauceLayer.appendChild(drizzle);
+      saucePourStream.style.setProperty("--sauce-color", state.sauce.color);
+      saucePourStream.classList.add("pouring");
+
+      sauceLayer.style.setProperty("--sauce-color", state.sauce.color);
+      sauceLayer.style.setProperty("--sauce-base", state.sauce.base);
+      sauceLayer.innerHTML = `
+        <div class="sauce-base-pool"></div>
+        <div class="sauce-swirl-outer"></div>
+        <div class="sauce-swirl-inner"></div>
+      `;
+
+      setTimeout(() => {
+        saucePourStream.classList.remove("pouring");
+      }, 520);
     }
     sauceLayer.classList.add("show");
 
     state.step = 5;
     renderControls();
     updateStepPills();
-    badge.innerText = "步驟 5：按「摺疊出餐！」完成這份可麗餅";
-    hintText.innerText = "最後一步，把可麗餅摺起來！";
+    badge.innerText = "步驟 5：按「捲起出餐！」把料包進餅皮裡";
+    hintText.innerText = "捲起來後料跟醬就會包在裡面，外層變成捲餅造型";
   }
 
   function foldAndFinish() {
     if (state.step !== 5) return;
-    crepe.classList.add("folded");
+    saucePourStream.classList.remove("pouring");
+    crepe.classList.add("rolled");
     updateStepPills();
-    badge.innerText = "🎉 可麗餅摺疊完成，出餐囉！";
+    badge.innerText = "🎉 捲起完成，料都包在裡面囉！";
     hintText.innerText = "完成！下方有熱量與出餐明細";
 
     const fillingCal = state.placedFillings.reduce((sum, f) => sum + f.cal, 0);
@@ -826,10 +918,10 @@
         </button>
       `;
     } else if (state.step === 5) {
-      const foldedAlready = crepe.classList.contains("folded");
+      const rolledAlready = crepe.classList.contains("rolled");
       stepControls.innerHTML = `
-        <button class="action-btn btn-secondary" onclick="foldAndFinish()" ${foldedAlready ? "disabled" : ""}>
-          ${foldedAlready ? "✅ 已出餐" : "🥞 摺疊出餐！"}
+        <button class="action-btn btn-secondary" onclick="foldAndFinish()" ${rolledAlready ? "disabled" : ""}>
+          ${rolledAlready ? "✅ 已捲起出餐" : "🥞 捲起出餐！"}
         </button>
       `;
     }
@@ -837,12 +929,13 @@
 
   function resetGame() {
     stopCookingInterval();
+    saucePourStream.classList.remove("pouring");
     state.step = 1;
     state.placedFillings = [];
     state.sauceApplied = false;
     state.cookProgress = 0;
 
-    crepe.classList.remove("spread", "folded");
+    crepe.classList.remove("spread", "rolled");
     crepe.style.background = "#fef3c7";
     crepe.style.borderColor = "#fde68a";
     fillingsLayer.innerHTML = "";

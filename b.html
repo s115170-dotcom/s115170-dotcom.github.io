@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>極限反應力測試</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: #1a1f2c;
+      color: #f4f6fb;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .header {
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0 0 6px 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+    .header p {
+      margin: 0;
+      color: #a9b4c9;
+      font-size: 15px;
+    }
+
+    /* 主遊戲點擊區 */
+    .arena {
+      height: 320px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+    .arena:active {
+      transform: scale(0.985);
+    }
+    .arena.idle { background: #2b6cb0; }
+    .arena.waiting { background: #c53030; }
+    .arena.ready { background: #2f855a; }
+    .arena.too-soon { background: #d69e2e; color: #1a202c; }
+    .arena.result { background: #2d3748; }
+
+    .arena-icon {
+      font-size: 52px;
+      margin-bottom: 10px;
+    }
+    .arena-title {
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .arena-sub {
+      font-size: 16px;
+      opacity: 0.92;
+    }
+
+    /* 數據卡片區 */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: #252c3d;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: #9aa6be;
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: bold;
+      color: #63b3ed;
+    }
+    .stat-value.best {
+      color: #68d391;
+    }
+
+    /* 近期紀錄 */
+    .history-box {
+      background: #252c3d;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .history-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      background: #1a1f2c;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .reset-btn {
+      background: transparent;
+      border: 1px solid #4a5568;
+      color: #cbd5e0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .reset-btn:hover {
+      background: #364156;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <h1>⚡ 極限反應力測試</h1>
+    <p>點擊下方區塊開始，畫面一變成綠色就立刻點下去！</p>
+  </div>
+
+  <div class="arena idle" id="arena">
+    <div class="arena-icon" id="icon">🎯</div>
+    <div class="arena-title" id="title">點擊這裡開始挑戰</div>
+    <div class="arena-sub" id="sub">規則很簡單：等變綠，拚手速</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">本次成績</div>
+      <div class="stat-value" id="lastScore">-- ms</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">最快紀錄</div>
+      <div class="stat-value best" id="bestScore">-- ms</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">平均反應</div>
+      <div class="stat-value" id="avgScore">-- ms</div>
+    </div>
+  </div>
+
+  <div class="history-box">
+    <div>
+      <span style="font-size: 13px; color: #9aa6be; margin-right: 8px;">近期成績：</span>
+      <span class="history-list" id="historyList">
+        <span class="chip">尚無紀錄</span>
+      </span>
+    </div>
+    <button class="reset-btn" onclick="resetScores()">清除紀錄</button>
+  </div>
+</div>
+
+<script>
+  const arena = document.getElementById("arena");
+  const icon = document.getElementById("icon");
+  const title = document.getElementById("title");
+  const sub = document.getElementById("sub");
+
+  let phase = "idle"; // idle | waiting | ready | result | too-soon
+  let timer = null;
+  let startTime = 0;
+  let scores = [];
+
+  function setArena(newPhase, emoji, mainText, subText) {
+    phase = newPhase;
+    arena.className = `arena ${newPhase}`;
+    icon.innerText = emoji;
+    title.innerText = mainText;
+    sub.innerText = subText;
+  }
+
+  function getRankComment(ms) {
+    if (ms < 180) return "🚀 外星人手速！這反應可以直接去打電競了";
+    if (ms < 230) return "🔥 超級神速！班上應該沒幾個比你快";
+    if (ms < 280) return "😎 反應很棒，超越大多數一般人！";
+    if (ms < 350) return "🙂 正常發揮，再集中一點一定更快";
+    return "😴 你剛剛是不是在打瞌睡？再試一次！";
+  }
+
+  function updateStats(ms) {
+    scores.unshift(ms);
+    if (scores.length > 5) scores.pop();
+
+    const best = Math.min(...scores);
+    const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+
+    document.getElementById("lastScore").innerText = `${ms} ms`;
+    document.getElementById("bestScore").innerText = `${best} ms`;
+    document.getElementById("avgScore").innerText = `${avg} ms`;
+
+    const historyList = document.getElementById("historyList");
+    historyList.innerHTML = scores.map(s => `<span class="chip">${s} ms</span>`).join("");
+  }
+
+  function startRound() {
+    setArena("waiting", "🛑", "等待變綠...", "先別按！太早按會算偷跑");
+    const delay = 1500 + Math.random() * 2800; // 1.5 ~ 4.3 秒隨機等待
+    timer = setTimeout(() => {
+      startTime = performance.now();
+      setArena("ready", "⚡", "快點！！！", "就是現在！");
+    }, delay);
+  }
+
+  arena.addEventListener("mousedown", () => {
+    if (phase === "idle" || phase === "result" || phase === "too-soon") {
+      startRound();
+    } else if (phase === "waiting") {
+      clearTimeout(timer);
+      setArena("too-soon", "⚠️", "太早按啦！", "偷跑不算分，點擊重新開始");
+    } else if (phase === "ready") {
+      const reaction = Math.round(performance.now() - startTime);
+      updateStats(reaction);
+      setArena("result", "🏆", `${reaction} ms`, `${getRankComment(reaction)}（點擊再玩一次）`);
+    }
+  });
+
+  function resetScores() {
+    scores = [];
+    document.getElementById("lastScore").innerText = "-- ms";
+    document.getElementById("bestScore").innerText = "-- ms";
+    document.getElementById("avgScore").innerText = "-- ms";
+    document.getElementById("historyList").innerHTML = `<span class="chip">尚無紀錄</span>`;
+  }
+</script>
+</body>
+</html>

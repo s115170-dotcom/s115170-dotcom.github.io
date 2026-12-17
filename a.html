@@ -1,10 +1,9 @@
-
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>手搖飲客製化產生器</title>
+  <title>手搖飲客製化製作機</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
     body {
@@ -17,7 +16,7 @@
     }
     .container {
       background: #ffffff;
-      max-width: 820px;
+      max-width: 840px;
       width: 100%;
       border-radius: 20px;
       padding: 30px;
@@ -41,6 +40,31 @@
       padding: 30px 20px;
       position: relative;
     }
+    .status-badge {
+      background: #fff;
+      border: 2px solid #e07a5f;
+      color: #c84b31;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 14px;
+      min-height: 28px;
+    }
+    .drink-assembly {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .drink-assembly.shaking {
+      animation: shakeCup 0.45s ease-in-out infinite;
+    }
+    @keyframes shakeCup {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      25% { transform: rotate(-7deg) translateY(-4px); }
+      75% { transform: rotate(7deg) translateY(-4px); }
+    }
+
     .straw {
       width: 14px;
       height: 60px;
@@ -50,7 +74,11 @@
       margin-bottom: -15px;
       margin-left: 25px;
       z-index: 1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
     }
+    .straw.show { opacity: 1; }
+
     .cup-lid {
       width: 148px;
       height: 16px;
@@ -58,14 +86,22 @@
       border: 3px solid #4a3b32;
       border-radius: 8px;
       z-index: 3;
+      transform: translateY(-18px);
+      opacity: 0;
+      transition: all 0.35s ease;
     }
+    .cup-lid.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
     .cup {
       width: 136px;
       height: 220px;
       border: 4px solid #4a3b32;
       border-top: none;
       border-radius: 0 0 22px 22px;
-      background: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.65);
       position: relative;
       overflow: hidden;
       display: flex;
@@ -75,14 +111,18 @@
     }
     .tea-liquid {
       width: 100%;
-      height: 85%;
-      background: #a44a2a; /* 預設紅茶 */
-      transition: background 0.3s ease;
+      height: 0%;
+      background: #a44a2a;
+      transition: height 0.6s ease, background 0.3s ease;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
     }
+    .tea-liquid.filled {
+      height: 85%;
+    }
+
     .ice-layer {
       position: absolute;
       top: 10px;
@@ -93,12 +133,16 @@
       flex-wrap: wrap;
       gap: 6px;
       padding: 0 10px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
     }
+    .ice-layer.show { opacity: 1; }
+
     .ice-cube {
       width: 18px;
       height: 18px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 4px;
       transform: rotate(15deg);
     }
@@ -106,6 +150,13 @@
       display: flex;
       flex-direction: column;
       width: 100%;
+      transform: translateY(30px);
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+    .toppings-layer.show {
+      transform: translateY(0);
+      opacity: 1;
     }
     .topping-block {
       width: 100%;
@@ -146,7 +197,7 @@
 
     /* 右側：點餐選項區 */
     h1 { margin: 0 0 15px 0; font-size: 24px; color: #3d2e24; }
-    .option-group { margin-bottom: 16px; }
+    .option-group { margin-bottom: 15px; }
     .option-group label.title {
       display: block;
       font-weight: bold;
@@ -179,207 +230,15 @@
       font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 10px;
+      margin-top: 8px;
+      transition: background 0.2s;
     }
-    .order-btn:hover { background: #332822; }
+    .order-btn:hover:not(:disabled) { background: #332822; }
+    .order-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* 結果卡片 */
     .result-box {
-      margin-top: 18px;
+      margin-top: 16px;
       background: #fff3e6;
       border-left: 5px solid #e07a5f;
       padding: 14px;
-      border-radius: 8px;
-      display: none;
-    }
-    .cal-badge {
-      font-size: 18px;
-      font-weight: bold;
-      color: #c84b31;
-      margin-bottom: 6px;
-    }
-  </style>
-</head>
-<body>
-
-<div class="container">
-  <!-- 左邊：飲料杯 -->
-  <div class="preview-area">
-    <div class="straw"></div>
-    <div class="cup-lid"></div>
-    <div class="cup">
-      <div class="tea-liquid" id="teaLiquid">
-        <div class="ice-layer" id="iceLayer"></div>
-        <div class="toppings-layer" id="toppingsLayer"></div>
-      </div>
-    </div>
-    <p id="drinkSummary" style="margin-top: 15px; font-weight: bold; text-align: center;"></p>
-  </div>
-
-  <!-- 右邊：客製化選單 -->
-  <div>
-    <h1>🥤 手搖飲調飲產生器</h1>
-
-    <div class="option-group">
-      <label class="title">1. 選擇茶底</label>
-      <div class="btn-group" id="baseGroup">
-        <button class="choice active" data-name="紅茶" data-color="#a44a2a" data-cal="10">紅茶</button>
-        <button class="choice" data-name="綠茶" data-color="#b8d171" data-cal="5">綠茶</button>
-        <button class="choice" data-name="烏龍茶" data-color="#c68b3e" data-cal="10">烏龍茶</button>
-        <button class="choice" data-name="鮮奶茶" data-color="#d7b49e" data-cal="150">鮮奶茶</button>
-        <button class="choice" data-name="抹茶拿鐵" data-color="#769d52" data-cal="180">抹茶拿鐵</button>
-      </div>
-    </div>
-
-    <div class="option-group">
-      <label class="title">2. 加配料（可複選）</label>
-      <div class="btn-group" id="toppingGroup">
-        <button class="choice" data-type="boba" data-name="珍珠" data-cal="150">珍珠 (+150)</button>
-        <button class="choice" data-type="coconut" data-name="椰果" data-cal="90">椰果 (+90)</button>
-        <button class="choice" data-type="pudding" data-name="布丁" data-cal="110">布丁 (+110)</button>
-        <button class="choice" data-type="grass-jelly" data-name="仙草" data-cal="40">仙草 (+40)</button>
-      </div>
-    </div>
-
-    <div class="option-group">
-      <label class="title">3. 甜度</label>
-      <div class="btn-group" id="sugarGroup">
-        <button class="choice" data-name="無糖" data-cal="0">無糖</button>
-        <button class="choice" data-name="微糖" data-cal="60">微糖</button>
-        <button class="choice active" data-name="半糖" data-cal="120">半糖</button>
-        <button class="choice" data-name="全糖" data-cal="220">全糖</button>
-      </div>
-    </div>
-
-    <div class="option-group">
-      <label class="title">4. 冰塊</label>
-      <div class="btn-group" id="iceGroup">
-        <button class="choice" data-name="去冰" data-count="0">去冰</button>
-        <button class="choice" data-name="微冰" data-count="2">微冰</button>
-        <button class="choice active" data-name="少冰" data-count="5">少冰</button>
-        <button class="choice" data-name="正常冰" data-count="9">正常冰</button>
-      </div>
-    </div>
-
-    <button class="order-btn" onclick="submitOrder()">立即下單 & 計算熱量</button>
-
-    <div class="result-box" id="resultBox">
-      <div class="cal-badge" id="calText"></div>
-      <div id="commentText"></div>
-    </div>
-  </div>
-</div>
-
-<script>
-  const state = {
-    base: { name: "紅茶", color: "#a44a2a", cal: 10 },
-    toppings: [],
-    sugar: { name: "半糖", cal: 120 },
-    ice: { name: "少冰", count: 5 }
-  };
-
-  // 單選按鈕邏輯（茶底、甜度、冰塊）
-  function setupSingleChoice(groupId, onSelect) {
-    const group = document.getElementById(groupId);
-    group.addEventListener("click", (e) => {
-      if (!e.target.classList.contains("choice")) return;
-      group.querySelectorAll(".choice").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      onSelect(e.target);
-      renderDrink();
-    });
-  }
-
-  setupSingleChoice("baseGroup", (btn) => {
-    state.base = { name: btn.dataset.name, color: btn.dataset.color, cal: Number(btn.dataset.cal) };
-  });
-  setupSingleChoice("sugarGroup", (btn) => {
-    state.sugar = { name: btn.dataset.name, cal: Number(btn.dataset.cal) };
-  });
-  setupSingleChoice("iceGroup", (btn) => {
-    state.ice = { name: btn.dataset.name, count: Number(btn.dataset.count) };
-  });
-
-  // 複選按鈕邏輯（配料）
-  document.getElementById("toppingGroup").addEventListener("click", (e) => {
-    if (!e.target.classList.contains("choice")) return;
-    e.target.classList.toggle("active");
-    const type = e.target.dataset.type;
-    const exists = state.toppings.find(t => t.type === type);
-    if (exists) {
-      state.toppings = state.toppings.filter(t => t.type !== type);
-    } else {
-      state.toppings.push({ type, name: e.target.dataset.name, cal: Number(e.target.dataset.cal) });
-    }
-    renderDrink();
-  });
-
-  // 更新飲料杯畫面
-  function renderDrink() {
-    const teaLiquid = document.getElementById("teaLiquid");
-    const iceLayer = document.getElementById("iceLayer");
-    const toppingsLayer = document.getElementById("toppingsLayer");
-
-    teaLiquid.style.background = state.base.color;
-
-    // 畫冰塊
-    iceLayer.innerHTML = "";
-    for (let i = 0; i < state.ice.count; i++) {
-      const cube = document.createElement("div");
-      cube.className = "ice-cube";
-      iceLayer.appendChild(cube);
-    }
-
-    // 畫配料
-    toppingsLayer.innerHTML = "";
-    state.toppings.forEach(t => {
-      if (t.type === "boba" || t.type === "coconut") {
-        const block = document.createElement("div");
-        block.className = "topping-block";
-        for (let i = 0; i < 12; i++) {
-          const dot = document.createElement("div");
-          dot.className = t.type;
-          block.appendChild(dot);
-        }
-        toppingsLayer.appendChild(block);
-      } else {
-        const layer = document.createElement("div");
-        layer.className = t.type;
-        toppingsLayer.appendChild(layer);
-      }
-    });
-
-    const topNames = state.toppings.map(t => t.name).join("＋");
-    document.getElementById("drinkSummary").innerText =
-      `${topNames ? topNames + " " : ""}${state.base.name}（${state.sugar.name}／${state.ice.name}）`;
-  }
-
-  // 下單與趣味評語
-  function submitOrder() {
-    const totalCal = state.base.cal + state.sugar.cal + state.toppings.reduce((sum, t) => sum + t.cal, 0);
-    let comment = "";
-
-    if (totalCal <= 50) {
-      comment = "🌿 養生系代表！這杯喝下去幾乎沒負擔，適合邊讀書邊假裝自己很自律。";
-    } else if (totalCal <= 200) {
-      comment = "😌 黃金平衡！有一點甜又不會太罪惡，剛剛好拯救下午想睡覺的你。";
-    } else if (totalCal <= 400) {
-      comment = "😋 快樂肥宅水等級！段考壓力大喝這杯剛剛好，熱量什麼的明天再說。";
-    } else {
-      comment = "🚨 糖分警報！這已經不是飲料，是一份可以吸的甜點了，記得多走兩圈操場！";
-    }
-
-    if (state.sugar.name === "全糖") {
-      comment += "（你是台南人嗎？）";
-    }
-
-    document.getElementById("calText").innerText = `預估總熱量：約 ${totalCal} 大卡`;
-    document.getElementById("commentText").innerText = comment;
-    document.getElementById("resultBox").style.display = "block";
-  }
-
-  renderDrink();
-</script>
-</body>
-</html>
-
+      border-radius

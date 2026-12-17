@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>夜市復古彈珠台</title>
+  <title>霓虹倍率彈珠台</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,56 +11,69 @@
 
     body {
       font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
-      background: linear-gradient(180deg, #2b1d14 0%, #4a2e1b 100%);
+      background: radial-gradient(circle at top, #172554 0%, #090d16 70%);
       min-height: 100vh;
       margin: 0;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 16px;
-      color: #fff6e5;
+      color: #f8fafc;
     }
 
-    .game-card {
-      background: #6b3f1d;
-      border: 6px solid #c9924a;
+    .cabinet {
+      width: 100%;
+      max-width: 470px;
+      background: #111827;
+      border: 2px solid #38bdf8;
       border-radius: 24px;
       padding: 18px 20px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.22), 0 20px 45px rgba(0, 0, 0, 0.6);
       text-align: center;
-      width: 100%;
-      max-width: 460px;
     }
 
     h1 {
       margin: 0 0 4px;
       font-size: 24px;
-      color: #ffe299;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      color: #7dd3fc;
+      letter-spacing: 1px;
     }
 
     .subtitle {
       margin: 0 0 12px;
       font-size: 13px;
-      color: #f3d6b1;
+      color: #94a3b8;
     }
 
     .hud {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .hud-box {
-      flex: 1;
-      background: #3d2310;
-      border: 2px solid #b57c3a;
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 14px;
+    .stat-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-size: 18px;
       font-weight: bold;
-      color: #ffe8b3;
+      color: #f8fafc;
+    }
+
+    .stat-val.mult {
+      color: #fbbf24;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
     }
 
     .board-wrap {
@@ -70,27 +83,27 @@
     }
 
     canvas {
-      background: linear-gradient(180deg, #e7c288 0%, #d4a35d 100%);
-      border: 4px solid #3a200e;
+      background: linear-gradient(180deg, #0f172a 0%, #162032 100%);
+      border: 2px solid #0284c7;
       border-radius: 16px;
       display: block;
-      box-shadow: inset 0 0 18px rgba(74, 42, 16, 0.35);
+      box-shadow: inset 0 0 24px rgba(14, 165, 233, 0.15);
     }
 
     .power-wrap {
       width: 100%;
-      height: 16px;
-      background: #3a200e;
+      height: 14px;
+      background: #1e293b;
       border-radius: 999px;
       overflow: hidden;
-      border: 2px solid #b57c3a;
+      border: 1px solid #475569;
       margin-bottom: 12px;
     }
 
     .power-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
       transition: width 0.04s linear;
     }
 
@@ -101,15 +114,14 @@
     }
 
     .btn {
-      flex: 1;
       border: none;
       border-radius: 12px;
       padding: 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
       user-select: none;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, opacity 0.2s ease;
     }
 
     .btn:active {
@@ -117,46 +129,57 @@
     }
 
     .btn-launch {
-      background: #f59e0b;
-      color: #2b1605;
-      box-shadow: 0 4px 0 #b45309;
       flex: 2;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 0 #3730a3;
     }
 
     .btn-launch:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .btn-reset {
-      background: #8c5628;
-      color: #fff6e5;
-      box-shadow: 0 4px 0 #523014;
+      flex: 1;
+      background: #334155;
+      color: #f1f5f9;
+      box-shadow: 0 4px 0 #0f172a;
     }
 
-    .msg {
-      background: #3d2310;
-      border: 1.5px solid #b57c3a;
-      border-radius: 10px;
-      padding: 8px 12px;
-      min-height: 40px;
+    .feed {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 9px 12px;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: bold;
-      color: #ffe8b3;
+      color: #e2e8f0;
     }
   </style>
 </head>
 <body>
-  <div class="game-card">
-    <h1>🏮 夜市復古彈珠台</h1>
-    <p class="subtitle">長按「蓄力發射」或「空白鍵」，放開把彈珠打出去！</p>
+  <div class="cabinet">
+    <h1>⚡ 霓虹倍率彈珠台</h1>
+    <p class="subtitle">撞擊金色倍率釘疊加乘數，落入底部倍率槽結算爆發分數！</p>
 
     <div class="hud">
-      <div class="hud-box">剩餘彈珠：<span id="ballsLeft">10</span></div>
-      <div class="hud-box">總分：<span id="score">0</span></div>
+      <div class="stat-card">
+        <div class="stat-label">剩餘彈珠</div>
+        <div class="stat-val" id="ballsLeft">10</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">目前倍率</div>
+        <div class="stat-val mult" id="multiplierText">1.0x</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">總分</div>
+        <div class="stat-val" id="score">0</div>
+      </div>
     </div>
 
     <div class="board-wrap">
@@ -168,75 +191,84 @@
     </div>
 
     <div class="controls">
-      <button class="btn btn-launch" id="launchBtn">長按蓄力・放開發射</button>
-      <button class="btn btn-reset" id="resetBtn">重來</button>
+      <button class="btn btn-launch" id="launchBtn">長按蓄力・放開發射（空白鍵）</button>
+      <button class="btn btn-reset" id="resetBtn">重置</button>
     </div>
 
-    <div class="msg" id="msgBox">準備好了嗎？長按蓄力打出你的第一顆彈珠！</div>
+    <div class="feed" id="feedBox">
+      長按蓄力發射彈珠，撞越多金色倍率釘，最後乘算越誇張！
+    </div>
   </div>
 
   <script>
     const canvas = document.getElementById('board');
     const ctx = canvas.getContext('2d');
     const ballsLeftEl = document.getElementById('ballsLeft');
+    const multiplierTextEl = document.getElementById('multiplierText');
     const scoreEl = document.getElementById('score');
     const powerBar = document.getElementById('powerBar');
     const launchBtn = document.getElementById('launchBtn');
     const resetBtn = document.getElementById('resetBtn');
-    const msgBox = document.getElementById('msgBox');
+    const feedBox = document.getElementById('feedBox');
 
     const W = canvas.width;
     const H = canvas.height;
-    const LANE_X = W - 44; // 右側發射軌道分隔線
+    const LANE_X = W - 44;
 
     let ballsLeft = 10;
+    let multiplier = 1.0;
     let score = 0;
     let isCharging = false;
     let power = 0;
     let powerDir = 1;
-    let ball = null; // { x, y, vx, vy, r, inLane }
+    let ball = null;
 
-    // 底部得分槽
+    // 底部倍率槽：basePts * multiplier
     const slots = [
-      { label: '0', pts: 0, color: '#a8a29e' },
-      { label: '20', pts: 20, color: '#60a5fa' },
-      { label: '50', pts: 50, color: '#f59e0b' },
-      { label: '+1顆', pts: 30, extraBall: true, color: '#22c55e' },
-      { label: '100', pts: 100, color: '#ef4444' },
-      { label: '30', pts: 30, color: '#38bdf8' },
-      { label: '0', pts: 0, color: '#a8a29e' }
+      { label: '0.5x', mult: 0.5, base: 40, color: '#475569' },
+      { label: '1.5x', mult: 1.5, base: 60, color: '#0284c7' },
+      { label: '3x', mult: 3.0, base: 80, color: '#7c3aed' },
+      { label: '5x', mult: 5.0, base: 100, color: '#e11d48' },
+      { label: '3x', mult: 3.0, base: 80, color: '#7c3aed' },
+      { label: '1.5x', mult: 1.5, base: 60, color: '#0284c7' },
+      { label: '0.5x', mult: 0.5, base: 40, color: '#475569' }
     ];
     const slotW = LANE_X / slots.length;
     const slotH = 54;
 
-    // 釘子陣列
+    // 釘子陣列：部分釘子為「倍率提升釘」（boost: +0.5 或 +1.0）
     const pegs = [];
     const rows = 8;
     const startY = 110;
     const gapY = 38;
     const gapX = 44;
 
-    for (let r = 0; r < rows; r++) {
-      const offsetX = r % 2 === 0 ? 32 : 54;
-      for (let x = offsetX; x < LANE_X - 20; x += gapX) {
-        pegs.push({ x, y: startY + r * gapY, r: 5 });
+    function buildPegs() {
+      pegs.length = 0;
+      for (let r = 0; r < rows; r++) {
+        const offsetX = r % 2 === 0 ? 32 : 54;
+        for (let x = offsetX; x < LANE_X - 20; x += gapX) {
+          const isBoost = (r === 2 || r === 5) && Math.random() < 0.45;
+          pegs.push({
+            x,
+            y: startY + r * gapY,
+            r: isBoost ? 7 : 5,
+            isBoost,
+            boostVal: isBoost ? (Math.random() < 0.35 ? 1.0 : 0.5) : 0,
+            hitFlash: 0
+          });
+        }
       }
     }
 
-    function setMsg(text) {
-      msgBox.textContent = text;
+    function updateHud() {
+      ballsLeftEl.textContent = ballsLeft;
+      multiplierTextEl.textContent = multiplier.toFixed(1) + 'x';
+      scoreEl.textContent = score;
     }
 
-    function spawnBall() {
-      if (ballsLeft <= 0 || ball) return;
-      ball = {
-        x: LANE_X + (W - LANE_X) / 2,
-        y: H - 45,
-        vx: 0,
-        vy: 0,
-        r: 9,
-        inLane: true
-      };
+    function setFeed(text) {
+      feedBox.textContent = text;
     }
 
     function startCharge() {
@@ -250,9 +282,7 @@
       if (!isCharging || ballsLeft <= 0) return;
       isCharging = false;
       ballsLeft--;
-      ballsLeftEl.textContent = ballsLeft;
 
-      // 依蓄力決定初速
       const launchSpeed = 10.5 + (power / 100) * 8.5;
       ball = {
         x: LANE_X + (W - LANE_X) / 2,
@@ -266,25 +296,27 @@
       power = 0;
       powerBar.style.width = '0%';
       launchBtn.disabled = true;
-      setMsg('彈珠出發！看它落進哪一格～');
+      updateHud();
+      setFeed('彈珠射出！爭取多撞幾顆金色倍率釘！');
     }
 
     function resetGame() {
       ballsLeft = 10;
+      multiplier = 1.0;
       score = 0;
       ball = null;
       isCharging = false;
       power = 0;
       powerBar.style.width = '0%';
-      ballsLeftEl.textContent = ballsLeft;
-      scoreEl.textContent = score;
       launchBtn.disabled = false;
-      setMsg('重新開局！長按蓄力打出你的第一顆彈珠！');
+      buildPegs();
+      updateHud();
+      setFeed('已重置！倍率回到 1.0x，重新挑戰高倍爆發！');
     }
 
     function updatePhysics() {
       if (isCharging) {
-        power += powerDir * 2.4;
+        power += powerDir * 2.5;
         if (power >= 100) {
           power = 100;
           powerDir = -1;
@@ -295,22 +327,22 @@
         powerBar.style.width = power + '%';
       }
 
+      pegs.forEach((p) => {
+        if (p.hitFlash > 0) p.hitFlash--;
+      });
+
       if (!ball) return;
 
-      // 重力
       ball.vy += 0.24;
       ball.x += ball.vx;
       ball.y += ball.vy;
 
-      // 右側軌道邏輯
       if (ball.inLane) {
         if (ball.y < 55) {
-          // 頂部圓弧彈向左邊遊戲區
           ball.inLane = false;
-          ball.vx = - (2.8 + Math.random() * 2.6);
+          ball.vx = -(2.8 + Math.random() * 2.6);
           ball.vy = -1.5;
         }
-        // 軌道左右邊界
         if (ball.x + ball.r > W - 4) {
           ball.x = W - 4 - ball.r;
           ball.vx *= -0.6;
@@ -320,7 +352,6 @@
           ball.vx *= -0.6;
         }
       } else {
-        // 遊戲區牆壁反彈
         if (ball.x - ball.r < 6) {
           ball.x = 6 + ball.r;
           ball.vx = Math.abs(ball.vx) * 0.72;
@@ -334,7 +365,6 @@
           ball.vy = Math.abs(ball.vy) * 0.6;
         }
 
-        // 釘子碰撞
         for (const peg of pegs) {
           const dx = ball.x - peg.x;
           const dy = ball.y - peg.y;
@@ -343,39 +373,42 @@
           if (dist < minDist && dist > 0) {
             const nx = dx / dist;
             const ny = dy / dist;
-            // 推開重疊
             ball.x = peg.x + nx * minDist;
             ball.y = peg.y + ny * minDist;
-            // 反彈 + 微量隨機擾動
+
             const dot = ball.vx * nx + ball.vy * ny;
             ball.vx = (ball.vx - 2 * dot * nx) * 0.68 + (Math.random() - 0.5) * 0.8;
             ball.vy = (ball.vy - 2 * dot * ny) * 0.68;
+
+            peg.hitFlash = 10;
+
+            if (peg.isBoost && multiplier < 10.0) {
+              multiplier = Math.min(10.0, +(multiplier + peg.boostVal).toFixed(1));
+              updateHud();
+              setFeed(`🔥 撞到 +${peg.boostVal.toFixed(1)}x 倍率釘！目前倍率升至 ${multiplier.toFixed(1)}x！`);
+            }
           }
         }
 
-        // 掉進底部得分槽
         if (ball.y + ball.r >= H - slotH + 8) {
           const idx = Math.max(0, Math.min(slots.length - 1, Math.floor(ball.x / slotW)));
           const hit = slots[idx];
-          score += hit.pts;
-          scoreEl.textContent = score;
+          const totalMult = +(multiplier * hit.mult).toFixed(2);
+          const gained = Math.round(hit.base * totalMult);
 
-          if (hit.extraBall) {
-            ballsLeft++;
-            ballsLeftEl.textContent = ballsLeft;
-            setMsg(`🎉 掉進【${hit.label}】！+${hit.pts} 分，老闆再送你 1 顆！`);
-          } else if (hit.pts === 0) {
-            setMsg('😅 掉進 0 分槓龜區，再接再厲！');
-          } else {
-            setMsg(`✨ 漂亮！掉進【${hit.label}】分格！`);
-          }
+          score += gained;
+          // 結算後倍率微幅回調（保留一點動能，避免無限疊高）
+          multiplier = Math.max(1.0, +(multiplier * 0.7).toFixed(1));
+          updateHud();
+
+          setFeed(`💥 落入【${hit.label}】槽！底分 ${hit.base} × 綜合倍率 ${totalMult}x = +${gained} 分！`);
 
           ball = null;
           if (ballsLeft > 0) {
             launchBtn.disabled = false;
           } else {
             launchBtn.disabled = true;
-            setMsg(`🏁 打完囉！最終總分 ${score} 分！按「重來」可以再戰一局。`);
+            setFeed(`🏁 10 顆彈珠全部打完！最終總分 ${score} 分！`);
           }
         }
       }
@@ -384,23 +417,23 @@
     function draw() {
       ctx.clearRect(0, 0, W, H);
 
-      // 頂部導引弧線裝飾
-      ctx.strokeStyle = '#6b3f1d';
-      ctx.lineWidth = 6;
+      // 頂部導引弧線
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(W - 68, 70, 62, -Math.PI / 2, 0);
       ctx.stroke();
 
-      // 右側發射軌道分隔牆
-      ctx.fillStyle = '#5a3214';
-      ctx.fillRect(LANE_X - 3, 75, 6, H - 75);
+      // 右側軌道牆
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(LANE_X - 2, 75, 4, H - 75);
 
-      // 底部得分槽
+      // 底部倍率槽
       slots.forEach((s, i) => {
         const x = i * slotW;
         ctx.fillStyle = s.color;
         ctx.fillRect(x, H - slotH, slotW, slotH);
-        ctx.strokeStyle = '#3a200e';
+        ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 2;
         ctx.strokeRect(x, H - slotH, slotW, slotH);
 
@@ -415,21 +448,24 @@
       pegs.forEach((peg) => {
         ctx.beginPath();
         ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#4a2a12';
+        if (peg.hitFlash > 0) {
+          ctx.fillStyle = '#ffffff';
+        } else if (peg.isBoost) {
+          ctx.fillStyle = '#fbbf24';
+        } else {
+          ctx.fillStyle = '#64748b';
+        }
         ctx.fill();
-        ctx.strokeStyle = '#f3d6b1';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
       });
 
-      // 彈珠（沒發射時顯示待機在軌道底部）
+      // 彈珠
       const drawX = ball ? ball.x : (ballsLeft > 0 ? LANE_X + (W - LANE_X) / 2 : -100);
       const drawY = ball ? ball.y : H - 40;
       if (drawX > 0) {
         const grad = ctx.createRadialGradient(drawX - 3, drawY - 3, 2, drawX, drawY, 9);
         grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.5, '#cbd5e1');
-        grad.addColorStop(1, '#475569');
+        grad.addColorStop(0.5, '#38bdf8');
+        grad.addColorStop(1, '#1d4ed8');
         ctx.beginPath();
         ctx.arc(drawX, drawY, 9, 0, Math.PI * 2);
         ctx.fillStyle = grad;
@@ -470,6 +506,8 @@
       }
     });
 
+    buildPegs();
+    updateHud();
     loop();
   </script>
 </body>

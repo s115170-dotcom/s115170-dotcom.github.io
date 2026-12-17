@@ -16,16 +16,16 @@
     }
     .container {
       background: #ffffff;
-      max-width: 860px;
+      max-width: 880px;
       width: 100%;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 30px;
-      box-shadow: 0 10px 30px rgba(74, 59, 50, 0.1);
+      box-shadow: 0 12px 32px rgba(74, 59, 50, 0.12);
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1fr 1.25fr;
       gap: 30px;
     }
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -35,33 +35,36 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #faf3e0;
-      border-radius: 16px;
-      padding: 26px 20px;
+      background: linear-gradient(180deg, #fff8eb 0%, #f6ead4 100%);
+      border-radius: 18px;
+      padding: 24px 18px;
       position: relative;
+      overflow: hidden;
     }
     .status-badge {
       background: #fff;
       border: 2px solid #e07a5f;
       color: #c84b31;
-      padding: 5px 14px;
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: bold;
-      margin-bottom: 14px;
-      min-height: 28px;
+      margin-bottom: 12px;
+      min-height: 30px;
       text-align: center;
+      z-index: 4;
     }
 
     /* 製作步驟條 */
     .steps-box {
       width: 100%;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.9);
       border-radius: 12px;
       padding: 10px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       font-size: 13px;
       border: 1px solid #eadbc8;
+      z-index: 4;
     }
     .step-item {
       padding: 3px 6px;
@@ -78,42 +81,80 @@
       color: #2e7d32;
     }
 
+    /* 搖晃時的 sparkle 特效 */
+    .sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 5;
+    }
+    .sparkles.active {
+      opacity: 1;
+    }
+    .sparkle {
+      position: absolute;
+      font-size: 18px;
+      animation: floatSparkle 0.75s ease-out infinite;
+    }
+    .sparkle.s1 { top: 38%; left: 16%; animation-delay: 0s; }
+    .sparkle.s2 { top: 32%; right: 16%; animation-delay: 0.2s; }
+    .sparkle.s3 { top: 58%; left: 12%; animation-delay: 0.4s; }
+    .sparkle.s4 { top: 55%; right: 12%; animation-delay: 0.15s; }
+
+    @keyframes floatSparkle {
+      0% { transform: scale(0.6) translateY(6px); opacity: 0.2; }
+      50% { transform: scale(1.2) translateY(-6px); opacity: 1; }
+      100% { transform: scale(0.7) translateY(-14px); opacity: 0; }
+    }
+
     .drink-assembly {
       display: flex;
       flex-direction: column;
       align-items: center;
+      z-index: 3;
     }
     .drink-assembly.shaking {
-      animation: shakeCup 0.45s ease-in-out infinite;
+      animation: shakeCup 0.36s ease-in-out infinite;
     }
     @keyframes shakeCup {
       0%, 100% { transform: rotate(0deg) translateY(0); }
-      25% { transform: rotate(-7deg) translateY(-4px); }
-      75% { transform: rotate(7deg) translateY(-4px); }
+      25% { transform: rotate(-10deg) translateY(-6px); }
+      75% { transform: rotate(10deg) translateY(-6px); }
     }
 
     .straw {
       width: 14px;
-      height: 60px;
-      background: #e07a5f;
+      height: 62px;
+      background: repeating-linear-gradient(
+        45deg,
+        #e07a5f,
+        #e07a5f 6px,
+        #f29e86 6px,
+        #f29e86 12px
+      );
       border-radius: 4px 4px 0 0;
-      transform: rotate(10deg);
+      transform: rotate(10deg) translateY(-20px);
       margin-bottom: -15px;
-      margin-left: 25px;
+      margin-left: 26px;
       z-index: 1;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: all 0.35s ease;
     }
-    .straw.show { opacity: 1; }
+    .straw.show {
+      transform: rotate(10deg) translateY(0);
+      opacity: 1;
+    }
 
     .cup-lid {
-      width: 148px;
+      width: 150px;
       height: 16px;
-      background: #d9d9d9;
+      background: #e2e2e2;
       border: 3px solid #4a3b32;
       border-radius: 8px;
       z-index: 3;
-      transform: translateY(-18px);
+      transform: translateY(-22px);
       opacity: 0;
       transition: all 0.35s ease;
     }
@@ -123,24 +164,26 @@
     }
 
     .cup {
-      width: 136px;
-      height: 210px;
+      width: 138px;
+      height: 215px;
       border: 4px solid #4a3b32;
       border-top: none;
-      border-radius: 0 0 22px 22px;
-      background: rgba(255, 255, 255, 0.65);
+      border-radius: 0 0 24px 24px;
+      background: rgba(255, 255, 255, 0.7);
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       z-index: 2;
+      box-shadow: inset 8px 0 12px rgba(255, 255, 255, 0.65);
     }
+
     .tea-liquid {
       width: 100%;
       height: 0%;
       background: #a44a2a;
-      transition: height 0.6s ease, background 0.3s ease;
+      transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -148,6 +191,22 @@
     }
     .tea-liquid.filled {
       height: 85%;
+    }
+    /* 茶面波浪感 */
+    .tea-liquid::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: -10%;
+      width: 120%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 50%;
+      animation: waveMove 2s ease-in-out infinite;
+    }
+    @keyframes waveMove {
+      0%, 100% { transform: translateX(-4%); }
+      50% { transform: translateX(4%); }
     }
 
     .ice-layer {
@@ -160,31 +219,37 @@
       flex-wrap: wrap;
       gap: 6px;
       padding: 0 10px;
+      transform: translateY(-16px);
       opacity: 0;
-      transition: opacity 0.35s ease;
+      transition: all 0.4s ease;
     }
-    .ice-layer.show { opacity: 1; }
+    .ice-layer.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
 
     .ice-cube {
       width: 18px;
       height: 18px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.95);
       border-radius: 4px;
       transform: rotate(15deg);
     }
+
     .toppings-layer {
       display: flex;
       flex-direction: column;
       width: 100%;
-      transform: translateY(30px);
+      transform: translateY(-45px);
       opacity: 0;
-      transition: all 0.4s ease;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .toppings-layer.show {
       transform: translateY(0);
       opacity: 1;
     }
+
     .topping-block {
       width: 100%;
       display: flex;
@@ -199,6 +264,7 @@
       background: #2b1d14;
       border-radius: 50%;
       margin: 2px;
+      animation: dropItem 0.45s ease both;
     }
     .coconut {
       width: 14px;
@@ -207,7 +273,14 @@
       border: 1px solid #d4c49c;
       border-radius: 2px;
       margin: 2px;
+      animation: dropItem 0.45s ease both;
     }
+    @keyframes dropItem {
+      0% { transform: translateY(-35px) scale(0.7); opacity: 0; }
+      70% { transform: translateY(3px) scale(1.08); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
     .pudding {
       width: 100%;
       height: 22px;
@@ -258,9 +331,10 @@
       font-weight: bold;
       cursor: pointer;
       margin-top: 8px;
-      transition: background 0.2s;
+      transition: background 0.2s, transform 0.1s;
     }
     .order-btn:hover:not(:disabled) { background: #332822; }
+    .order-btn:active:not(:disabled) { transform: scale(0.99); }
     .order-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .result-box {
@@ -268,8 +342,23 @@
       background: #fff3e6;
       border-left: 5px solid #e07a5f;
       padding: 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       display: none;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .receipt-tag {
+      display: inline-block;
+      background: #4a3b32;
+      color: #fff8eb;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
     }
     .cal-badge {
       font-size: 18px;
@@ -283,6 +372,13 @@
 
 <div class="container">
   <div class="preview-area">
+    <div class="sparkles" id="sparkles">
+      <span class="sparkle s1">✨</span>
+      <span class="sparkle s2">🫧</span>
+      <span class="sparkle s3">⭐</span>
+      <span class="sparkle s4">✨</span>
+    </div>
+
     <div class="status-badge" id="statusBadge">等待點餐中...</div>
 
     <div class="steps-box" id="stepsBox">
@@ -303,7 +399,7 @@
         </div>
       </div>
     </div>
-    <p id="drinkSummary" style="margin-top: 14px; font-weight: bold; text-align: center;"></p>
+    <p id="drinkSummary" style="margin-top: 14px; font-weight: bold; text-align: center; z-index: 3;"></p>
   </div>
 
   <div>
@@ -353,6 +449,7 @@
     <button class="order-btn" id="makeBtn" onclick="startMakingDrink()">開始搖飲料！</button>
 
     <div class="result-box" id="resultBox">
+      <div class="receipt-tag" id="receiptTag">ORDER COMPLETED</div>
       <div class="cal-badge" id="calText"></div>
       <div id="commentText"></div>
     </div>
@@ -403,7 +500,7 @@
     renderDrink();
   });
 
-  function renderDrink() {
+  function renderDrink(animateDrop = false) {
     const teaLiquid = document.getElementById("teaLiquid");
     const iceLayer = document.getElementById("iceLayer");
     const toppingsLayer = document.getElementById("toppingsLayer");
@@ -425,6 +522,11 @@
         for (let i = 0; i < 12; i++) {
           const dot = document.createElement("div");
           dot.className = t.type;
+          if (animateDrop) {
+            dot.style.animationDelay = `${i * 0.035}s`;
+          } else {
+            dot.style.animation = "none";
+          }
           block.appendChild(dot);
         }
         toppingsLayer.appendChild(block);
@@ -469,6 +571,7 @@
     const toppingsLayer = document.getElementById("toppingsLayer");
     const lid = document.getElementById("cupLid");
     const straw = document.getElementById("straw");
+    const sparkles = document.getElementById("sparkles");
     const resultBox = document.getElementById("resultBox");
 
     btn.disabled = true;
@@ -480,6 +583,9 @@
     toppingsLayer.classList.remove("show");
     lid.classList.remove("show");
     straw.classList.remove("show");
+    sparkles.classList.remove("active");
+
+    renderDrink(true);
 
     // 1. 放入配料
     setStep(1);
@@ -488,13 +594,13 @@
       : "🫗 未加配料，準備空杯中...";
     await wait(550);
     toppingsLayer.classList.add("show");
-    await wait(450);
+    await wait(550);
 
     // 2. 倒入茶底與甜度
     setStep(2);
     badge.innerText = `🍵 倒入${state.base.name}（${state.sugar.name}）...`;
     teaLiquid.classList.add("filled");
-    await wait(650);
+    await wait(750);
 
     // 3. 加入冰塊
     setStep(3);
@@ -508,8 +614,10 @@
     lid.classList.add("show");
     await wait(250);
     assembly.classList.add("shaking");
-    await wait(900);
+    sparkles.classList.add("active");
+    await wait(950);
     assembly.classList.remove("shaking");
+    sparkles.classList.remove("active");
 
     // 5. 插吸管完成
     setStep(5);
@@ -534,6 +642,8 @@
       comment += "（你是台南人嗎？）";
     }
 
+    const orderNum = String(Math.floor(Math.random() * 900) + 100);
+    document.getElementById("receiptTag").innerText = `出杯號碼 #${orderNum}`;
     document.getElementById("calText").innerText = `預估總熱量：約 ${totalCal} 大卡`;
     document.getElementById("commentText").innerText = comment;
     resultBox.style.display = "block";
@@ -542,7 +652,7 @@
     isMaking = false;
   }
 
-  renderDrink();
+  renderDrink(false);
 </script>
 </body>
 </html>

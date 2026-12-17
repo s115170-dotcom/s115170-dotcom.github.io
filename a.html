@@ -171,14 +171,12 @@
     .drink-assembly.shaking .sugar-layer {
       animation: sloshSugar 0.26s ease-in-out infinite alternate;
     }
-    .drink-assembly.shaking .boba,
-    .drink-assembly.shaking .coconut {
-      animation: sloshDot 0.28s ease-in-out infinite alternate !important;
+    .drink-assembly.shaking .scatter-item {
+      animation: sloshScatter 0.26s ease-in-out infinite alternate !important;
     }
-    .drink-assembly.shaking .boba:nth-child(even),
-    .drink-assembly.shaking .coconut:nth-child(even) {
+    .drink-assembly.shaking .scatter-item:nth-child(even) {
       animation-direction: alternate-reverse !important;
-      animation-duration: 0.22s !important;
+      animation-duration: 0.21s !important;
     }
     .drink-assembly.shaking .pudding,
     .drink-assembly.shaking .grass-jelly {
@@ -195,10 +193,10 @@
       0% { transform: translateX(-6px) rotate(-4deg); }
       100% { transform: translateX(6px) rotate(4deg); }
     }
-    @keyframes sloshDot {
-      0% { transform: translate(-8px, 2px) rotate(-18deg); }
-      50% { transform: translate(0px, -16px) rotate(10deg); }
-      100% { transform: translate(8px, -4px) rotate(22deg); }
+    @keyframes sloshScatter {
+      0% { transform: translate(-9px, 2px) rotate(-25deg); }
+      50% { transform: translate(2px, -18px) rotate(12deg); }
+      100% { transform: translate(9px, -3px) rotate(28deg); }
     }
     @keyframes sloshBlock {
       0% { transform: translate(-6px, 0) skewX(-5deg); }
@@ -339,64 +337,95 @@
       transform: rotate(15deg);
     }
 
-    /* 配料從杯口上方掉到杯底 */
+    /* 👇 配料區：改為自然散落、不整齊排列 */
     .toppings-layer {
+      position: relative;
       display: flex;
-      flex-direction: column;
+      flex-direction: column-reverse;
       width: 100%;
-      transform: translateY(-195px);
+      min-height: 54px;
+      padding: 4px 6px 6px;
       opacity: 0;
-      transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.25s ease;
+      transition: opacity 0.25s ease;
       z-index: 2;
     }
     .toppings-layer.show {
-      transform: translateY(0);
       opacity: 1;
     }
 
-    .topping-block {
+    .scatter-pool {
+      position: relative;
       width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-around;
-      align-items: center;
-      padding: 2px 6px;
+      height: 44px;
     }
-    .boba {
-      width: 14px;
-      height: 14px;
+    .scatter-item {
+      position: absolute;
+      bottom: 0;
+      opacity: 0;
+    }
+    .toppings-layer.show .scatter-item {
+      animation: scatterDrop 0.52s cubic-bezier(0.25, 1.25, 0.5, 1) forwards;
+    }
+    .boba-dot {
+      width: 13px;
+      height: 13px;
       background: #2b1d14;
       border-radius: 50%;
-      margin: 2px;
-      animation: dropFromTop 0.5s ease both;
+      box-shadow: inset -2px -2px 3px rgba(255, 255, 255, 0.15);
     }
-    .coconut {
+    .coconut-chunk {
       width: 14px;
       height: 10px;
       background: #f5f5dc;
       border: 1px solid #d4c49c;
-      border-radius: 2px;
-      margin: 2px;
-      animation: dropFromTop 0.5s ease both;
+      border-radius: 3px;
     }
-    @keyframes dropFromTop {
-      0% { transform: translateY(-110px) scale(0.8); opacity: 0; }
-      70% { transform: translateY(4px) scale(1.06); opacity: 1; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
+    @keyframes scatterDrop {
+      0% {
+        transform: translateY(-145px) rotate(0deg) scale(0.75);
+        opacity: 0;
+      }
+      72% {
+        transform: translateY(4px) rotate(var(--rot, 15deg)) scale(1.08);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(var(--lift, 0px)) rotate(var(--rot, 15deg)) scale(1);
+        opacity: 1;
+      }
     }
 
     .pudding {
-      width: 100%;
+      width: 92%;
+      margin: 0 auto 2px;
       height: 22px;
       background: #f4d03f;
       border-top: 6px solid #5c3a21;
+      border-radius: 4px 4px 8px 8px;
+      transform: translateY(-130px) rotate(-3deg);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.25s ease;
     }
+    .toppings-layer.show .pudding {
+      transform: translateY(0) rotate(-1deg);
+      opacity: 1;
+    }
+
     .grass-jelly {
-      width: 100%;
-      height: 20px;
+      width: 94%;
+      margin: 0 auto 2px;
+      height: 18px;
       background: repeating-linear-gradient(
         90deg, #1f1f1f, #1f1f1f 18px, #333 18px, #333 20px
       );
+      border-radius: 4px;
+      transform: translateY(-130px) rotate(3deg);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.25s ease;
+    }
+    .toppings-layer.show .grass-jelly {
+      transform: translateY(0) rotate(1deg);
+      opacity: 1;
     }
 
     /* 右側：點餐選項區 */
@@ -486,7 +515,7 @@
     <div class="status-badge" id="statusBadge">等待點餐中...</div>
 
     <div class="steps-box" id="stepsBox">
-      <div class="step-item" id="step1">1. 放入配料（掉落）</div>
+      <div class="step-item" id="step1">1. 放入配料（散落掉落）</div>
       <div class="step-item" id="step2">2. 倒入茶底與加糖（傾倒）</div>
       <div class="step-item" id="step3">3. 加入冰塊（掉落）</div>
       <div class="step-item" id="step4">4. 蓋蓋搖勻</div>
@@ -622,6 +651,30 @@
       `${topNames ? topNames + " " : ""}${state.base.name}（${state.sugar.name}／${state.ice.name}）`;
   }
 
+  function createScatteredItems(itemClass, count) {
+    const pool = document.createElement("div");
+    pool.className = "scatter-pool";
+
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement("div");
+      el.className = `scatter-item ${itemClass}`;
+
+      const leftPct = 6 + Math.random() * 80; // 6% ~ 86% 隨機水平位置
+      const liftPx = Math.round(Math.random() * 14); // 0 ~ 14px 隨機堆疊高度
+      const rotDeg = Math.round((Math.random() - 0.5) * 60); // -30 ~ +30 度
+      const delaySec = (Math.random() * 0.34).toFixed(2); // 每顆掉落時間錯開
+
+      el.style.left = `${leftPct}%`;
+      el.style.setProperty("--lift", `${liftPx}px`);
+      el.style.setProperty("--rot", `${rotDeg}deg`);
+      el.style.animationDelay = `${delaySec}s`;
+
+      pool.appendChild(el);
+    }
+
+    return pool;
+  }
+
   function prepareCupElements() {
     const teaLiquid = document.getElementById("teaLiquid");
     const sugarLayer = document.getElementById("sugarLayer");
@@ -640,16 +693,10 @@
 
     toppingsLayer.innerHTML = "";
     state.toppings.forEach(t => {
-      if (t.type === "boba" || t.type === "coconut") {
-        const block = document.createElement("div");
-        block.className = "topping-block";
-        for (let i = 0; i < 12; i++) {
-          const dot = document.createElement("div");
-          dot.className = t.type;
-          dot.style.animationDelay = `${i * 0.035}s`;
-          block.appendChild(dot);
-        }
-        toppingsLayer.appendChild(block);
+      if (t.type === "boba") {
+        toppingsLayer.appendChild(createScatteredItems("boba-dot", 14));
+      } else if (t.type === "coconut") {
+        toppingsLayer.appendChild(createScatteredItems("coconut-chunk", 12));
       } else {
         const layer = document.createElement("div");
         layer.className = t.type;
@@ -710,14 +757,14 @@
 
     prepareCupElements();
 
-    // 1. 放入配料（從上方掉下）
+    // 1. 放入配料（散落掉落）
     setStep(1);
     badge.innerText = state.toppings.length
       ? `🥄 正在倒入 ${state.toppings.map(t => t.name).join("、")}...`
       : "🫗 未加配料，準備空杯中...";
-    await wait(300);
+    await wait(260);
     toppingsLayer.classList.add("show");
-    await wait(700);
+    await wait(780);
 
     // 2. 倒入茶底與加糖（上方水柱傾倒）
     setStep(2);
@@ -739,7 +786,7 @@
     teaStream.classList.remove("pouring");
     await wait(200);
 
-    // 3. 加入冰塊（從上方掉落）
+    // 3. 加入冰塊（掉落）
     setStep(3);
     badge.innerText = `🧊 倒入${state.ice.name}...`;
     iceLayer.classList.add("show");

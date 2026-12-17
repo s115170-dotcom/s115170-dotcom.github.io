@@ -109,7 +109,7 @@
       100% { transform: scale(0.7) translateY(-14px); opacity: 0; }
     }
 
-    /* 👇 新增：傾倒水柱與糖漿細流 */
+    /* 傾倒水柱與糖漿細流 */
     .pour-zone {
       position: relative;
       display: flex;
@@ -293,7 +293,7 @@
       50% { transform: translateX(4%); }
     }
 
-    /* 加糖畫面 */
+    /* 加糖畫面（無糖粒，純糖漿層） */
     .sugar-layer {
       position: absolute;
       bottom: 0;
@@ -309,30 +309,8 @@
     .sugar-layer.show {
       opacity: 1;
     }
-    .sugar-granules {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-around;
-      align-items: center;
-      padding: 8px;
-    }
-    .sugar-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: rgba(255, 250, 205, 0.9);
-      box-shadow: 0 0 4px rgba(255, 215, 0, 0.9);
-      animation: sugarDissolve 0.8s ease-out forwards;
-    }
-    @keyframes sugarDissolve {
-      0% { transform: translateY(-45px) scale(1.2); opacity: 1; }
-      70% { transform: translateY(6px) scale(0.9); opacity: 0.85; }
-      100% { transform: translateY(14px) scale(0.3); opacity: 0.25; }
-    }
 
-    /* 👇 冰塊從高處掉進杯子 */
+    /* 冰塊從高處掉進杯子 */
     .ice-layer {
       position: absolute;
       top: 10px;
@@ -361,7 +339,7 @@
       transform: rotate(15deg);
     }
 
-    /* 👇 配料從杯口上方掉到杯底 */
+    /* 配料從杯口上方掉到杯底 */
     .toppings-layer {
       display: flex;
       flex-direction: column;
@@ -523,12 +501,10 @@
         <div class="straw" id="straw"></div>
         <div class="cup-lid" id="cupLid"></div>
         <div class="cup">
-          <div class="tea-liquid filled" id="teaLiquid">
-            <div class="sugar-layer show" id="sugarLayer">
-              <div class="sugar-granules" id="sugarGranules"></div>
-            </div>
-            <div class="ice-layer show" id="iceLayer"></div>
-            <div class="toppings-layer show" id="toppingsLayer"></div>
+          <div class="tea-liquid" id="teaLiquid">
+            <div class="sugar-layer" id="sugarLayer"></div>
+            <div class="ice-layer" id="iceLayer"></div>
+            <div class="toppings-layer" id="toppingsLayer"></div>
           </div>
         </div>
       </div>
@@ -564,10 +540,10 @@
     <div class="option-group">
       <label class="title">3. 甜度</label>
       <div class="btn-group" id="sugarGroup">
-        <button class="choice" data-name="無糖" data-cal="0" data-height="0" data-dots="0">無糖</button>
-        <button class="choice" data-name="微糖" data-cal="60" data-height="18" data-dots="6">微糖</button>
-        <button class="choice active" data-name="半糖" data-cal="120" data-height="35" data-dots="14">半糖</button>
-        <button class="choice" data-name="全糖" data-cal="220" data-height="58" data-dots="26">全糖</button>
+        <button class="choice" data-name="無糖" data-cal="0" data-height="0">無糖</button>
+        <button class="choice" data-name="微糖" data-cal="60" data-height="18">微糖</button>
+        <button class="choice active" data-name="半糖" data-cal="120" data-height="35">半糖</button>
+        <button class="choice" data-name="全糖" data-cal="220" data-height="58">全糖</button>
       </div>
     </div>
 
@@ -595,7 +571,7 @@
   const state = {
     base: { name: "紅茶", color: "#a44a2a", cal: 10 },
     toppings: [],
-    sugar: { name: "半糖", cal: 120, height: 35, dots: 14 },
+    sugar: { name: "半糖", cal: 120, height: 35 },
     ice: { name: "少冰", count: 5 }
   };
 
@@ -608,7 +584,7 @@
       group.querySelectorAll(".choice").forEach(b => b.classList.remove("active"));
       e.target.classList.add("active");
       onSelect(e.target);
-      renderDrink();
+      updateSummary();
     });
   }
 
@@ -619,8 +595,7 @@
     state.sugar = {
       name: btn.dataset.name,
       cal: Number(btn.dataset.cal),
-      height: Number(btn.dataset.height),
-      dots: Number(btn.dataset.dots)
+      height: Number(btn.dataset.height)
     };
   });
   setupSingleChoice("iceGroup", (btn) => {
@@ -637,37 +612,24 @@
     } else {
       state.toppings.push({ type, name: e.target.dataset.name, cal: Number(e.target.dataset.cal) });
     }
-    renderDrink();
+    updateSummary();
   });
 
-  function renderSugarVisual(animateGranules = false) {
-    const sugarLayer = document.getElementById("sugarLayer");
-    const sugarGranules = document.getElementById("sugarGranules");
-
-    sugarLayer.style.height = `${state.sugar.height}%`;
-    sugarGranules.innerHTML = "";
-
-    for (let i = 0; i < state.sugar.dots; i++) {
-      const dot = document.createElement("div");
-      dot.className = "sugar-dot";
-      if (animateGranules) {
-        dot.style.animationDelay = `${i * 0.025}s`;
-      } else {
-        dot.style.animation = "none";
-        dot.style.opacity = "0.35";
-      }
-      sugarGranules.appendChild(dot);
-    }
+  function updateSummary() {
+    document.getElementById("teaStream").style.background = state.base.color;
+    const topNames = state.toppings.map(t => t.name).join("＋");
+    document.getElementById("drinkSummary").innerText =
+      `${topNames ? topNames + " " : ""}${state.base.name}（${state.sugar.name}／${state.ice.name}）`;
   }
 
-  function renderDrink(animateDrop = false) {
+  function prepareCupElements() {
     const teaLiquid = document.getElementById("teaLiquid");
-    const teaStream = document.getElementById("teaStream");
+    const sugarLayer = document.getElementById("sugarLayer");
     const iceLayer = document.getElementById("iceLayer");
     const toppingsLayer = document.getElementById("toppingsLayer");
 
     teaLiquid.style.background = state.base.color;
-    teaStream.style.background = state.base.color;
+    sugarLayer.style.height = "0%";
 
     iceLayer.innerHTML = "";
     for (let i = 0; i < state.ice.count; i++) {
@@ -684,11 +646,7 @@
         for (let i = 0; i < 12; i++) {
           const dot = document.createElement("div");
           dot.className = t.type;
-          if (animateDrop) {
-            dot.style.animationDelay = `${i * 0.035}s`;
-          } else {
-            dot.style.animation = "none";
-          }
+          dot.style.animationDelay = `${i * 0.035}s`;
           block.appendChild(dot);
         }
         toppingsLayer.appendChild(block);
@@ -698,12 +656,6 @@
         toppingsLayer.appendChild(layer);
       }
     });
-
-    renderSugarVisual(false);
-
-    const topNames = state.toppings.map(t => t.name).join("＋");
-    document.getElementById("drinkSummary").innerText =
-      `${topNames ? topNames + " " : ""}${state.base.name}（${state.sugar.name}／${state.ice.name}）`;
   }
 
   function setStep(currentStep) {
@@ -756,7 +708,7 @@
     straw.classList.remove("show");
     sparkles.classList.remove("active");
 
-    renderDrink(true);
+    prepareCupElements();
 
     // 1. 放入配料（從上方掉下）
     setStep(1);
@@ -774,10 +726,10 @@
     await wait(120);
     teaLiquid.classList.add("filled");
 
-    if (state.sugar.dots > 0) {
+    if (state.sugar.height > 0) {
       await wait(220);
       syrupStream.classList.add("pouring");
-      renderSugarVisual(true);
+      sugarLayer.style.height = `${state.sugar.height}%`;
       sugarLayer.classList.add("show");
       await wait(550);
       syrupStream.classList.remove("pouring");
@@ -837,7 +789,7 @@
     isMaking = false;
   }
 
-  renderDrink(false);
+  updateSummary();
 </script>
 </body>
 </html>

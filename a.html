@@ -124,6 +124,41 @@
       75% { transform: rotate(10deg) translateY(-6px); }
     }
 
+    /* 👇 新增：搖晃時，裡面的珍珠、椰果、布丁、仙草與冰塊也會一起翻滾晃動 */
+    .drink-assembly.shaking .boba,
+    .drink-assembly.shaking .coconut {
+      animation: sloshDot 0.28s ease-in-out infinite alternate !important;
+    }
+    .drink-assembly.shaking .boba:nth-child(even),
+    .drink-assembly.shaking .coconut:nth-child(even) {
+      animation-direction: alternate-reverse !important;
+      animation-duration: 0.22s !important;
+    }
+    .drink-assembly.shaking .pudding,
+    .drink-assembly.shaking .grass-jelly {
+      animation: sloshBlock 0.3s ease-in-out infinite alternate;
+    }
+    .drink-assembly.shaking .ice-cube {
+      animation: sloshIce 0.26s ease-in-out infinite alternate;
+    }
+    .drink-assembly.shaking .ice-cube:nth-child(even) {
+      animation-direction: alternate-reverse;
+    }
+
+    @keyframes sloshDot {
+      0% { transform: translate(-8px, 2px) rotate(-18deg); }
+      50% { transform: translate(0px, -16px) rotate(10deg); }
+      100% { transform: translate(8px, -4px) rotate(22deg); }
+    }
+    @keyframes sloshBlock {
+      0% { transform: translate(-6px, 0) skewX(-5deg); }
+      100% { transform: translate(6px, -6px) skewX(5deg); }
+    }
+    @keyframes sloshIce {
+      0% { transform: translate(-6px, -2px) rotate(-12deg); }
+      100% { transform: translate(6px, 6px) rotate(28deg); }
+    }
+
     .straw {
       width: 14px;
       height: 62px;
@@ -192,7 +227,6 @@
     .tea-liquid.filled {
       height: 85%;
     }
-    /* 茶面波浪感 */
     .tea-liquid::before {
       content: "";
       position: absolute;

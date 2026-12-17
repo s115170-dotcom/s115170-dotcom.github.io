@@ -2,279 +2,541 @@
 <html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
-  <title>完美比例停格挑戰</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>倒入飲料・店員升等挑戰</title>
   <style>
-    body {
-      font-family: "Microsoft JhengHei", sans-serif;
-      background-color: #fdf6ec;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
-    }
-
-    .game-card {
-      background: #ffffff;
-      width: 420px;
-      padding: 30px;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px rgba(139, 94, 52, 0.15);
-      text-align: center;
-      border: 3px solid #e6ccb2;
-    }
-
-    h2 {
-      color: #6c462f;
-      margin-top: 0;
-    }
-
-    .desc {
-      color: #8c6d53;
-      font-size: 14px;
-      margin-bottom: 20px;
-    }
-
-    /* 進度條外框 */
-    .gauge-container {
-      position: relative;
-      width: 100%;
-      height: 40px;
-      background: linear-gradient(90deg, #ffe5d9 0%, #ffb5a7 25%, #ffd166 40%, #06d6a0 45%, #06d6a0 55%, #ffd166 60%, #ffb5a7 75%, #ffe5d9 100%);
-      border-radius: 20px;
-      border: 3px solid #6c462f;
-      overflow: hidden;
-      margin: 25px 0;
+    * {
       box-sizing: border-box;
     }
 
-    /* 目標綠色黃金區標示線 */
-    .target-label {
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: linear-gradient(180deg, #fff8ef 0%, #f5e6d3 100%);
+      min-height: 100vh;
+      margin: 0;
       display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #8c6d53;
-      margin-top: -18px;
-      margin-bottom: 20px;
-      padding: 0 4px;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #4a2e1b;
     }
 
-    /* 移動的指針 */
-    .pointer {
-      position: absolute;
-      top: 0;
-      left: 0%;
-      width: 10px;
-      height: 100%;
-      background-color: #3d2c2e;
-      border-radius: 4px;
-      transform: translateX(-50%);
-      box-shadow: 0 0 6px rgba(0,0,0,0.4);
+    .game-wrapper {
+      width: 100%;
+      max-width: 470px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 26px 24px;
+      box-shadow: 0 14px 32px rgba(111, 69, 34, 0.14);
+      border: 3px solid #e6ccb2;
+      text-align: center;
     }
 
-    /* 按鈕樣式 */
-    .btn {
-      background-color: #b08968;
-      color: white;
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: #5c3820;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: #8c674c;
+    }
+
+    /* 自由選擇關卡列 */
+    .level-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #faf2e8;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .level-btn {
       border: none;
-      padding: 12px 32px;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #7c583e;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.3;
+    }
+
+    .level-btn.active {
+      background: #b07d4f;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(176, 125, 79, 0.3);
+    }
+
+    .level-info {
+      font-size: 13px;
+      background: #fff9f2;
+      border: 1px dashed #ddb892;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 18px;
+      color: #6f4c32;
+      line-height: 1.5;
+    }
+
+    /* 倒飲料視覺舞台 */
+    .stage {
+      position: relative;
+      height: 250px;
+      background: #fdf8f2;
+      border-radius: 18px;
+      border: 2px solid #efe0ce;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 22px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .pitcher {
+      position: absolute;
+      top: 14px;
+      right: 54px;
+      width: 68px;
+      height: 54px;
+      background: linear-gradient(135deg, #fff3e0, #f4d5b0);
+      border: 3px solid #7f5539;
+      border-radius: 10px 16px 14px 10px;
+      transform: rotate(0deg);
+      transform-origin: bottom left;
+      transition: transform 0.25s ease;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: #7f5539;
+    }
+
+    .pitcher.pouring {
+      transform: rotate(-38deg);
+    }
+
+    .stream {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      width: 10px;
+      height: 0;
+      margin-left: -5px;
+      background: linear-gradient(180deg, #d49a5a 0%, #b56c2c 100%);
+      border-radius: 999px;
+      opacity: 0;
+      transition: height 0.2s ease, opacity 0.2s ease;
+      z-index: 2;
+    }
+
+    .stream.active {
+      height: 125px;
+      opacity: 0.92;
+    }
+
+    .cup-wrap {
+      position: relative;
+      width: 130px;
+      height: 170px;
+      z-index: 4;
+      transition: transform 0.08s ease;
+    }
+
+    .cup {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 4px solid #6c462f;
+      border-top: 2px dashed #9c7454;
+      border-radius: 8px 8px 28px 28px;
+      background: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.9);
+    }
+
+    .target-zone {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      background: rgba(16, 185, 129, 0.22);
+      border-top: 2px dashed #059669;
+      border-bottom: 2px dashed #059669;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .target-tag {
+      position: absolute;
+      right: -86px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #059669;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #e0a96d 0%, #b86b2b 65%, #8c4a19 100%);
+      transition: height 0.02s linear;
+      z-index: 2;
+    }
+
+    .liquid::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: -10%;
+      width: 120%;
+      height: 12px;
+      background: rgba(255, 236, 204, 0.65);
+      border-radius: 50%;
+    }
+
+    .percent-badge {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: #fff3e4;
+      border: 1px solid #e0be99;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #6c462f;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
       font-size: 18px;
       font-weight: bold;
-      border-radius: 30px;
+      border: none;
+      border-radius: 16px;
       cursor: pointer;
-      transition: transform 0.1s, background-color 0.2s;
+      color: #ffffff;
+      background: #b07d4f;
+      box-shadow: 0 5px 0 #865931;
+      transition: transform 0.08s ease, background 0.2s ease;
     }
 
-    .btn:hover {
-      background-color: #9c7454;
+    .action-btn:hover {
+      background: #9e6d41;
     }
 
-    .btn:active {
-      transform: scale(0.95);
+    .action-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #865931;
     }
 
-    .btn-stop {
-      background-color: #e07a5f;
+    .action-btn.stop-mode {
+      background: #e06d53;
+      box-shadow: 0 5px 0 #ad4831;
     }
 
-    .btn-stop:hover {
-      background-color: #c9664c;
+    .action-btn.stop-mode:hover {
+      background: #cf5b41;
     }
 
-    /* 結果訊息框 */
     .result-box {
-      margin-top: 20px;
-      min-height: 65px;
-      padding: 12px;
-      border-radius: 12px;
-      background-color: #faf3e8;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #faf3e8;
+      min-height: 76px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: center;
     }
 
     .result-title {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: bold;
       margin-bottom: 4px;
     }
 
-    .result-comment {
+    .result-desc {
       font-size: 14px;
       color: #5c4033;
+      line-height: 1.45;
     }
 
-    .score-board {
-      margin-top: 15px;
-      font-size: 14px;
-      color: #7f5539;
+    .stats {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #7c583e;
+      display: flex;
+      justify-content: space-around;
       font-weight: bold;
     }
   </style>
 </head>
 <body>
+  <div class="game-wrapper">
+    <h1>🧋 倒飲料・店員升等挑戰</h1>
+    <p class="subtitle">自由挑選關卡角色，在綠色黃金區間按下「停止」！（也可用空白鍵）</p>
 
-  <div class="game-card">
-    <h2>🥤 黃金比例停格挑戰</h2>
-    <p class="desc">抓準時機按下「停止！」，把指針停在正中間的綠色區域</p>
-
-    <div class="gauge-container">
-      <div class="pointer" id="pointer"></div>
-    </div>
-    <div class="target-label">
-      <span>太淡</span>
-      <span style="color:#059669; font-weight:bold;">▲ 黃金比例 ▲</span>
-      <span>太甜</span>
+    <!-- 體驗者自由選關卡 -->
+    <div class="level-bar">
+      <button class="level-btn active" data-level="xiaoming">🌱 剛來的店員<br>小明</button>
+      <button class="level-btn" data-level="ajie">🔥 被奧客催單的<br>阿傑</button>
+      <button class="level-btn" data-level="boss">⚡ 黃金比例<br>店長本人</button>
     </div>
 
-    <button class="btn" id="actionBtn">開始倒飲料！</button>
+    <div class="level-info" id="levelInfo"></div>
 
-    <div class="result-box" id="resultBox">
-      <div class="result-title" id="resultTitle" style="color: #8c6d53;">準備好了嗎？</div>
-      <div class="result-comment" id="resultComment">點擊按鈕或按「空白鍵」也可以操作喔！</div>
+    <div class="stage">
+      <div class="percent-badge">目前水量：<span id="percentText">0</span>%</div>
+      <div class="pitcher" id="pitcher">茶壺</div>
+      <div class="stream" id="stream"></div>
+
+      <div class="cup-wrap" id="cupWrap">
+        <div class="cup">
+          <div class="target-zone" id="targetZone">
+            <span class="target-tag">黃金區</span>
+          </div>
+          <div class="liquid" id="liquid"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="score-board">
-      黃金比例連勝：<span id="streak">0</span> 杯 ｜ 最佳紀錄：<span id="bestStreak">0</span> 杯
+    <button class="action-btn" id="actionBtn">開始倒飲料</button>
+
+    <div class="result-box">
+      <div class="result-title" id="resultTitle" style="color:#7c583e;">準備開張！</div>
+      <div class="result-desc" id="resultDesc">選好想扮演的角色，按下「開始倒飲料」吧！</div>
+    </div>
+
+    <div class="stats">
+      <div>成功通關：<span id="winCount">0</span> 次</div>
+      <div>目前連勝：<span id="streakCount">0</span></div>
     </div>
   </div>
 
   <script>
-    const pointer = document.getElementById('pointer');
+    const LEVELS = {
+      xiaoming: {
+        name: '剛來的店員小明',
+        minTarget: 40,
+        maxTarget: 60,
+        speed: 0.75,
+        reverseAfter: null,
+        wobble: false,
+        info: '目標區間：<strong>40% ～ 60%</strong> ｜ 剛上班第一天，動作慢慢來、穩穩倒就好！',
+        winMsg: '小明今天第一天上班就抓準黃金比例，店長看了都點頭！',
+        tooLowMsg: '小明還不太會拿茶壺，只倒了 {pct}%，客人懷疑是不是在喝白開水。',
+        tooHighMsg: '小明一緊張手滑倒到 {pct}%，整杯甜到螞蟻都準備搬家啦！'
+      },
+      ajie: {
+        name: '被奧客催單的阿傑',
+        minTarget: 45,
+        maxTarget: 55,
+        speed: 1.25,
+        reverseAfter: 68,
+        wobble: false,
+        info: '目標區間：<strong>45% ～ 55%</strong> ｜ 旁邊有人一直問「好了沒」，倒到 68% 會慌張往回抽！',
+        winMsg: '頂住奧客的眼神壓力！阿傑在 {pct}% 精準收手，帥氣出餐！',
+        tooLowMsg: '阿傑被催到心慌，只倒了 {pct}% 就急著停手，茶味淡到像白開水。',
+        tooHighMsg: '阿傑手忙腳亂倒到 {pct}%，甜度直接衝破天花板！'
+      },
+      boss: {
+        name: '黃金比例店長本人',
+        minTarget: 47,
+        maxTarget: 53,
+        speed: 1.75,
+        reverseAfter: 72,
+        wobble: true,
+        info: '目標區間：<strong>47% ～ 53%</strong> ｜ 速度飛快、72% 會反向，還會因為手抖／專注微晃！',
+        winMsg: '不愧是店長本人！停在 {pct}% 毫釐不差，這就是鎮店招牌！',
+        tooLowMsg: '店長今天沒睡飽嗎？只倒了 {pct}%，太淡了像白開水！',
+        tooHighMsg: '店長失手倒到 {pct}%，甜到螞蟻都來搬家，這杯只能自己喝掉了！'
+      }
+    };
+
+    let currentLevelKey = 'xiaoming';
+    let isPouring = false;
+    let level = 0;
+    let direction = 1;
+    let hasReversed = false;
+    let animFrame = null;
+    let tick = 0;
+
+    let winCount = 0;
+    let streakCount = 0;
+
+    const levelBtns = document.querySelectorAll('.level-btn');
+    const levelInfo = document.getElementById('levelInfo');
+    const targetZone = document.getElementById('targetZone');
+    const liquid = document.getElementById('liquid');
+    const percentText = document.getElementById('percentText');
+    const pitcher = document.getElementById('pitcher');
+    const stream = document.getElementById('stream');
+    const cupWrap = document.getElementById('cupWrap');
     const actionBtn = document.getElementById('actionBtn');
     const resultTitle = document.getElementById('resultTitle');
-    const resultComment = document.getElementById('resultComment');
-    const streakEl = document.getElementById('streak');
-    const bestStreakEl = document.getElementById('bestStreak');
+    const resultDesc = document.getElementById('resultDesc');
+    const winCountEl = document.getElementById('winCount');
+    const streakCountEl = document.getElementById('streakCount');
 
-    let isRunning = false;
-    let position = 0;      // 指針位置 0 ~ 100 (%)
-    let direction = 1;     // 1 往右, -1 往左
-    let speed = 1.6;       // 移動速度（越大越快）
-    let animationId = null;
+    function applyLevelVisual() {
+      const cfg = LEVELS[currentLevelKey];
+      levelInfo.innerHTML = cfg.info;
 
-    let streak = 0;
-    let bestStreak = 0;
+      const heightPct = cfg.maxTarget - cfg.minTarget;
+      targetZone.style.bottom = cfg.minTarget + '%';
+      targetZone.style.height = heightPct + '%';
+    }
 
-    // 動畫更新迴圈
-    function updatePointer() {
-      if (!isRunning) return;
+    function resetCup() {
+      cancelAnimationFrame(animFrame);
+      isPouring = false;
+      level = 0;
+      direction = 1;
+      hasReversed = false;
+      tick = 0;
 
-      position += direction * speed;
+      liquid.style.height = '0%';
+      percentText.textContent = '0';
+      pitcher.classList.remove('pouring');
+      stream.classList.remove('active');
+      cupWrap.style.transform = 'translateX(0px)';
 
-      // 碰到邊界就反彈
-      if (position >= 100) {
-        position = 100;
+      actionBtn.textContent = '開始倒飲料';
+      actionBtn.classList.remove('stop-mode');
+    }
+
+    function updatePour() {
+      if (!isPouring) return;
+      const cfg = LEVELS[currentLevelKey];
+      tick++;
+
+      level += direction * cfg.speed;
+
+      if (cfg.reverseAfter && !hasReversed && level >= cfg.reverseAfter) {
+        level = cfg.reverseAfter;
         direction = -1;
-      } else if (position <= 0) {
-        position = 0;
+        hasReversed = true;
+      }
+
+      if (level >= 100) {
+        level = 100;
+        direction = -1;
+      } else if (level <= 0) {
+        level = 0;
         direction = 1;
       }
 
-      pointer.style.left = position + '%';
-      animationId = requestAnimationFrame(updatePointer);
-    }
-
-    // 開始遊戲
-    function startGame() {
-      isRunning = true;
-      position = 0;
-      direction = 1;
-      // 連勝越多，速度稍微變快增加挑戰性
-      speed = 1.6 + Math.min(streak * 0.25, 2.0);
-
-      actionBtn.textContent = '停止！';
-      actionBtn.classList.add('btn-stop');
-      resultTitle.textContent = '倒飲料中...';
-      resultTitle.style.color = '#6c462f';
-      resultComment.textContent = '專心盯著綠色區域！';
-
-      animationId = requestAnimationFrame(updatePointer);
-    }
-
-    // 停止並判定結果
-    function stopGame() {
-      isRunning = false;
-      cancelAnimationFrame(animationId);
-
-      actionBtn.textContent = '再調一杯！';
-      actionBtn.classList.remove('btn-stop');
-
-      // 判定區間 (對應 CSS 背景漸層顏色)
-      if (position >= 45 && position <= 55) {
-        // 綠色正中央
-        streak++;
-        if (streak > bestStreak) bestStreak = streak;
-        resultTitle.textContent = '✨ 黃金比例！';
-        resultTitle.style.color = '#059669';
-        resultComment.textContent = '客人喝了一口直接原地昇天，給你五星好評！';
-      } else if (position >= 38 && position < 45) {
-        // 偏左一點（黃色）
-        streak = 0;
-        resultTitle.textContent = '😅 差一點點！（偏淡）';
-        resultTitle.style.color = '#d97706';
-        resultComment.textContent = '還算順口啦，但茶味有點像加了色素的水。';
-      } else if (position > 55 && position <= 62) {
-        // 偏右一點（黃色）
-        streak = 0;
-        resultTitle.textContent = '😅 差一點點！（偏甜）';
-        resultTitle.style.color = '#d97706';
-        resultComment.textContent = '喝起來挺爽的，但熱量表已經開始微微發抖了。';
-      } else if (position < 38) {
-        // 很左邊（紅/橘）
-        streak = 0;
-        resultTitle.textContent = '💧 太淡了像白開水！';
-        resultTitle.style.color = '#dc2626';
-        resultComment.textContent = '客人懷疑你是不是直接拿水龍頭裝給他的...';
-      } else {
-        // 很右邊（紅/橘）
-        streak = 0;
-        resultTitle.textContent = '🐜 甜到螞蟻都來搬家！';
-        resultTitle.style.color = '#dc2626';
-        resultComment.textContent = '這不是手搖飲，這是液態方糖吧！';
+      if (cfg.wobble) {
+        const shakeX = Math.sin(tick * 0.35) * 4;
+        cupWrap.style.transform = `translateX(${shakeX}px)`;
       }
 
-      streakEl.textContent = streak;
-      bestStreakEl.textContent = bestStreak;
+      const displayPct = Math.round(level);
+      liquid.style.height = level + '%';
+      percentText.textContent = displayPct;
+
+      animFrame = requestAnimationFrame(updatePour);
     }
 
-    // 點擊按鈕事件
-    actionBtn.addEventListener('click', () => {
-      if (isRunning) {
-        stopGame();
+    function startPour() {
+      resetCup();
+      isPouring = true;
+      pitcher.classList.add('pouring');
+      stream.classList.add('active');
+
+      actionBtn.textContent = '停止倒水！';
+      actionBtn.classList.add('stop-mode');
+      resultTitle.textContent = `${LEVELS[currentLevelKey].name} 正在倒飲料...`;
+      resultTitle.style.color = '#6c462f';
+      resultDesc.textContent = '盯緊綠色黃金區間，抓準時機按停止！';
+
+      animFrame = requestAnimationFrame(updatePour);
+    }
+
+    function stopPour() {
+      isPouring = false;
+      cancelAnimationFrame(animFrame);
+
+      pitcher.classList.remove('pouring');
+      stream.classList.remove('active');
+      cupWrap.style.transform = 'translateX(0px)';
+
+      actionBtn.textContent = '再倒一杯';
+      actionBtn.classList.remove('stop-mode');
+
+      const cfg = LEVELS[currentLevelKey];
+      const finalPct = Math.round(level);
+
+      if (level >= cfg.minTarget && level <= cfg.maxTarget) {
+        winCount++;
+        streakCount++;
+        resultTitle.textContent = `✨ 黃金比例（${finalPct}%）！`;
+        resultTitle.style.color = '#059669';
+        resultDesc.textContent = cfg.winMsg.replace('{pct}', finalPct);
       } else {
-        startGame();
+        streakCount = 0;
+        if (level < cfg.minTarget) {
+          resultTitle.textContent = `💧 太淡了像白開水（${finalPct}%）！`;
+          resultTitle.style.color = '#dc2626';
+          resultDesc.textContent = cfg.tooLowMsg.replace('{pct}', finalPct);
+        } else {
+          resultTitle.textContent = `🐜 甜到螞蟻都來搬家（${finalPct}%）！`;
+          resultTitle.style.color = '#dc2626';
+          resultDesc.textContent = cfg.tooHighMsg.replace('{pct}', finalPct);
+        }
+      }
+
+      winCountEl.textContent = winCount;
+      streakCountEl.textContent = streakCount;
+    }
+
+    levelBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        levelBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLevelKey = btn.dataset.level;
+        resetCup();
+        applyLevelVisual();
+        resultTitle.textContent = `已切換至【${LEVELS[currentLevelKey].name}】`;
+        resultTitle.style.color = '#7c583e';
+        resultDesc.textContent = '準備好就按下「開始倒飲料」吧！';
+      });
+    });
+
+    actionBtn.addEventListener('click', () => {
+      if (isPouring) {
+        stopPour();
+      } else {
+        startPour();
       }
     });
 
-    // 支援空白鍵遊玩，手感更像音遊！
     document.addEventListener('keydown', (e) => {
       if (e.code === 'Space') {
-        e.preventDefault(); // 防止網頁往下捲動
+        e.preventDefault();
         actionBtn.click();
       }
     });
+
+    applyLevelVisual();
   </script>
 </body>
 </html>

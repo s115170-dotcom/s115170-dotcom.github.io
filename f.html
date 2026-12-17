@@ -23,7 +23,7 @@
 
     .game-box {
       width: 100%;
-      max-width: 520px;
+      max-width: 560px;
       background: #ffffff;
       border-radius: 24px;
       padding: 24px;
@@ -44,12 +44,50 @@
       color: #64748b;
     }
 
+    .mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      background: #f1f5f9;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       padding: 10px 16px;
       border-radius: 14px;
       margin-bottom: 18px;
@@ -60,7 +98,7 @@
 
     .restart-btn {
       border: none;
-      background: #2563eb;
+      background: #0f172a;
       color: #ffffff;
       padding: 7px 14px;
       border-radius: 10px;
@@ -71,7 +109,7 @@
     }
 
     .restart-btn:hover {
-      background: #1d4ed8;
+      background: #1e293b;
     }
 
     .restart-btn:active {
@@ -131,7 +169,7 @@
     }
 
     .emoji {
-      font-size: 40px;
+      font-size: 38px;
       line-height: 1;
     }
 
@@ -152,10 +190,16 @@
 <body>
   <div class="game-box">
     <h1>翻牌記憶力挑戰</h1>
-    <p class="subtitle">翻開卡片找出成對圖案，用最少步數完成挑戰！</p>
+    <p class="subtitle">開局前選定模式，開始翻牌後本局模式將鎖定！</p>
+
+    <div class="mode-bar">
+      <button class="mode-btn" data-mode="easy">簡單 (3×4)</button>
+      <button class="mode-btn active" data-mode="normal">普通 (4×4)</button>
+      <button class="mode-btn" data-mode="hard">困難 (4×5)</button>
+    </div>
 
     <div class="hud">
-      <div>配對：<span id="matchedCount">0</span> / 8</div>
+      <div>配對：<span id="matchedCount">0</span> / <span id="totalPairs">8</span></div>
       <div>步數：<span id="movesCount">0</span></div>
       <div>時間：<span id="timerCount">0</span>s</div>
       <button class="restart-btn" id="restartBtn">重新開始</button>
@@ -164,12 +208,12 @@
     <div class="grid" id="grid"></div>
 
     <div class="status-box" id="statusBox">
-      點擊任意卡片開始計時！
+      選好模式後，點擊任意卡片開始挑戰！
     </div>
   </div>
 
   <script>
-    const ITEMS = [
+    const ALL_ITEMS = [
       { id: 'sun', emoji: '☀️' },
       { id: 'moon', emoji: '🌙' },
       { id: 'star', emoji: '⭐' },
@@ -177,16 +221,27 @@
       { id: 'bolt', emoji: '⚡' },
       { id: 'leaf', emoji: '🍃' },
       { id: 'wave', emoji: '🌊' },
-      { id: 'mountain', emoji: '⛰️' }
+      { id: 'mountain', emoji: '⛰️' },
+      { id: 'fire', emoji: '🔥' },
+      { id: 'snow', emoji: '❄️' }
     ];
 
+    const MODES = {
+      easy: { label: '簡單', pairs: 6, cols: 4 },
+      normal: { label: '普通', pairs: 8, cols: 4 },
+      hard: { label: '困難', pairs: 10, cols: 5 }
+    };
+
+    const modeBtns = document.querySelectorAll('.mode-btn');
     const gridEl = document.getElementById('grid');
     const matchedCountEl = document.getElementById('matchedCount');
+    const totalPairsEl = document.getElementById('totalPairs');
     const movesCountEl = document.getElementById('movesCount');
     const timerCountEl = document.getElementById('timerCount');
     const statusBoxEl = document.getElementById('statusBox');
     const restartBtn = document.getElementById('restartBtn');
 
+    let currentMode = 'normal';
     let firstCard = null;
     let secondCard = null;
     let lockBoard = false;
@@ -205,6 +260,12 @@
       return copy;
     }
 
+    function setModeButtonsLocked(locked) {
+      modeBtns.forEach((btn) => {
+        btn.disabled = locked;
+      });
+    }
+
     function startTimer() {
       if (timerId) return;
       timerId = setInterval(() => {
@@ -218,17 +279,18 @@
       timerId = null;
     }
 
-    function getRankComment(totalMoves, totalSec) {
-      if (totalMoves <= 12 && totalSec <= 25) {
+    function getRankComment(totalMoves, totalSec, pairs) {
+      if (totalMoves <= pairs * 1.5 && totalSec <= pairs * 3) {
         return '記憶力滿分！反應超快！';
       }
-      if (totalMoves <= 18 && totalSec <= 40) {
+      if (totalMoves <= pairs * 2.2 && totalSec <= pairs * 5) {
         return '表現很棒！節奏抓得不錯。';
       }
-      return '順利完成！再玩一次挑戰更少步數吧。';
+      return '順利完成！按「重新開始」可再挑戰或換模式。';
     }
 
     function initGame() {
+      const cfg = MODES[currentMode];
       stopTimer();
       firstCard = null;
       secondCard = null;
@@ -238,12 +300,18 @@
       seconds = 0;
       gameStarted = false;
 
+      setModeButtonsLocked(false);
+
       matchedCountEl.textContent = '0';
+      totalPairsEl.textContent = cfg.pairs;
       movesCountEl.textContent = '0';
       timerCountEl.textContent = '0';
-      statusBoxEl.textContent = '點擊任意卡片開始計時！';
+      statusBoxEl.textContent = `目前為【${cfg.label}模式】，點擊任意卡片開始挑戰！`;
 
-      const deck = shuffle([...ITEMS, ...ITEMS]);
+      gridEl.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
+
+      const selectedItems = ALL_ITEMS.slice(0, cfg.pairs);
+      const deck = shuffle([...selectedItems, ...selectedItems]);
       gridEl.innerHTML = '';
 
       deck.forEach((item, index) => {
@@ -259,18 +327,19 @@
           </div>
         `;
 
-        card.addEventListener('click', () => handleCardClick(card));
+        card.addEventListener('click', () => handleCardClick(card, cfg.pairs));
         gridEl.appendChild(card);
       });
     }
 
-    function handleCardClick(card) {
+    function handleCardClick(card, totalPairs) {
       if (lockBoard) return;
       if (card === firstCard) return;
       if (card.classList.contains('matched')) return;
 
       if (!gameStarted) {
         gameStarted = true;
+        setModeButtonsLocked(true);
         startTimer();
       }
 
@@ -298,9 +367,9 @@
 
         resetSelection();
 
-        if (matchedPairs === ITEMS.length) {
+        if (matchedPairs === totalPairs) {
           stopTimer();
-          statusBoxEl.textContent = `全部完成！共 ${moves} 步、${seconds} 秒｜${getRankComment(moves, seconds)}`;
+          statusBoxEl.textContent = `全部完成！共 ${moves} 步、${seconds} 秒｜${getRankComment(moves, seconds, totalPairs)}`;
         }
       } else {
         statusBoxEl.textContent = '還沒配對到，記住位置再試一次！';
@@ -317,6 +386,16 @@
       secondCard = null;
       lockBoard = false;
     }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (gameStarted) return;
+        modeBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+        initGame();
+      });
+    });
 
     restartBtn.addEventListener('click', initGame);
 

@@ -211,4 +211,566 @@
       border: 4px solid #4a3b32;
       border-top: none;
       border-radius: 0 0 24px 24px;
-      background: rgba(255, 255, 255, 0.7
+      background: rgba(255, 255, 255, 0.7);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      z-index: 2;
+      box-shadow: inset 8px 0 12px rgba(255, 255, 255, 0.65);
+    }
+
+    .tea-liquid {
+      width: 100%;
+      height: 0%;
+      background: #a44a2a;
+      transition: height 0.75s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .tea-liquid.filled {
+      height: 85%;
+    }
+    .tea-liquid::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: -10%;
+      width: 120%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 50%;
+      animation: waveMove 2s ease-in-out infinite;
+    }
+    @keyframes waveMove {
+      0%, 100% { transform: translateX(-4%); }
+      50% { transform: translateX(4%); }
+    }
+
+    /* 👇 新增：加糖畫面（金色糖漿底層＋糖粒/甜度光澤） */
+    .sugar-layer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 0%;
+      background: linear-gradient(180deg, rgba(255, 224, 102, 0) 0%, rgba(255, 193, 7, 0.45) 100%);
+      pointer-events: none;
+      opacity: 0;
+      transition: height 0.5s ease, opacity 0.4s ease;
+      z-index: 1;
+    }
+    .sugar-layer.show {
+      opacity: 1;
+    }
+    .sugar-granules {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px;
+    }
+    .sugar-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 250, 205, 0.9);
+      box-shadow: 0 0 4px rgba(255, 215, 0, 0.9);
+      animation: sugarDissolve 0.8s ease-out forwards;
+    }
+    @keyframes sugarDissolve {
+      0% { transform: translateY(-25px) scale(1.2); opacity: 1; }
+      70% { transform: translateY(6px) scale(0.9); opacity: 0.85; }
+      100% { transform: translateY(14px) scale(0.3); opacity: 0.25; }
+    }
+
+    .ice-layer {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 10px;
+      transform: translateY(-16px);
+      opacity: 0;
+      transition: all 0.4s ease;
+      z-index: 3;
+    }
+    .ice-layer.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .ice-cube {
+      width: 18px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 4px;
+      transform: rotate(15deg);
+    }
+
+    .toppings-layer {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      transform: translateY(-45px);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+    .toppings-layer.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .topping-block {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: center;
+      padding: 2px 6px;
+    }
+    .boba {
+      width: 14px;
+      height: 14px;
+      background: #2b1d14;
+      border-radius: 50%;
+      margin: 2px;
+      animation: dropItem 0.45s ease both;
+    }
+    .coconut {
+      width: 14px;
+      height: 10px;
+      background: #f5f5dc;
+      border: 1px solid #d4c49c;
+      border-radius: 2px;
+      margin: 2px;
+      animation: dropItem 0.45s ease both;
+    }
+    @keyframes dropItem {
+      0% { transform: translateY(-35px) scale(0.7); opacity: 0; }
+      70% { transform: translateY(3px) scale(1.08); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .pudding {
+      width: 100%;
+      height: 22px;
+      background: #f4d03f;
+      border-top: 6px solid #5c3a21;
+    }
+    .grass-jelly {
+      width: 100%;
+      height: 20px;
+      background: repeating-linear-gradient(
+        90deg, #1f1f1f, #1f1f1f 18px, #333 18px, #333 20px
+      );
+    }
+
+    /* 右側：點餐選項區 */
+    h1 { margin: 0 0 15px 0; font-size: 24px; color: #3d2e24; }
+    .option-group { margin-bottom: 15px; }
+    .option-group label.title {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.choice {
+      border: 2px solid #d6c5b3;
+      background: #fff;
+      color: #4a3b32;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    button.choice.active {
+      background: #e07a5f;
+      color: #fff;
+      border-color: #e07a5f;
+    }
+    .order-btn {
+      width: 100%;
+      padding: 12px;
+      background: #4a3b32;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .order-btn:hover:not(:disabled) { background: #332822; }
+    .order-btn:active:not(:disabled) { transform: scale(0.99); }
+    .order-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .result-box {
+      margin-top: 16px;
+      background: #fff3e6;
+      border-left: 5px solid #e07a5f;
+      padding: 14px;
+      border-radius: 10px;
+      display: none;
+      animation: popIn 0.3s ease;
+    }
+    @keyframes popIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .receipt-tag {
+      display: inline-block;
+      background: #4a3b32;
+      color: #fff8eb;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .cal-badge {
+      font-size: 18px;
+      font-weight: bold;
+      color: #c84b31;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="preview-area">
+    <div class="sparkles" id="sparkles">
+      <span class="sparkle s1">✨</span>
+      <span class="sparkle s2">🫧</span>
+      <span class="sparkle s3">⭐</span>
+      <span class="sparkle s4">✨</span>
+    </div>
+
+    <div class="status-badge" id="statusBadge">等待點餐中...</div>
+
+    <div class="steps-box" id="stepsBox">
+      <div class="step-item" id="step1">1. 放入配料</div>
+      <div class="step-item" id="step2">2. 倒入茶底與加糖</div>
+      <div class="step-item" id="step3">3. 加入冰塊</div>
+      <div class="step-item" id="step4">4. 蓋蓋搖勻</div>
+      <div class="step-item" id="step5">5. 插吸管完成</div>
+    </div>
+
+    <div class="drink-assembly" id="drinkAssembly">
+      <div class="straw" id="straw"></div>
+      <div class="cup-lid" id="cupLid"></div>
+      <div class="cup">
+        <div class="tea-liquid filled" id="teaLiquid">
+          <div class="sugar-layer show" id="sugarLayer">
+            <div class="sugar-granules" id="sugarGranules"></div>
+          </div>
+          <div class="ice-layer show" id="iceLayer"></div>
+          <div class="toppings-layer show" id="toppingsLayer"></div>
+        </div>
+      </div>
+    </div>
+    <p id="drinkSummary" style="margin-top: 14px; font-weight: bold; text-align: center; z-index: 3;"></p>
+  </div>
+
+  <div>
+    <h1>🥤 手搖飲調飲製作機</h1>
+
+    <div class="option-group">
+      <label class="title">1. 選擇茶底</label>
+      <div class="btn-group" id="baseGroup">
+        <button class="choice active" data-name="紅茶" data-color="#a44a2a" data-cal="10">紅茶</button>
+        <button class="choice" data-name="綠茶" data-color="#b8d171" data-cal="5">綠茶</button>
+        <button class="choice" data-name="烏龍茶" data-color="#c68b3e" data-cal="10">烏龍茶</button>
+        <button class="choice" data-name="鮮奶茶" data-color="#d7b49e" data-cal="150">鮮奶茶</button>
+        <button class="choice" data-name="抹茶拿鐵" data-color="#769d52" data-cal="180">抹茶拿鐵</button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <label class="title">2. 加配料（可複選）</label>
+      <div class="btn-group" id="toppingGroup">
+        <button class="choice" data-type="boba" data-name="珍珠" data-cal="150">珍珠 (+150)</button>
+        <button class="choice" data-type="coconut" data-name="椰果" data-cal="90">椰果 (+90)</button>
+        <button class="choice" data-type="pudding" data-name="布丁" data-cal="110">布丁 (+110)</button>
+        <button class="choice" data-type="grass-jelly" data-name="仙草" data-cal="40">仙草 (+40)</button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <label class="title">3. 甜度</label>
+      <div class="btn-group" id="sugarGroup">
+        <button class="choice" data-name="無糖" data-cal="0" data-height="0" data-dots="0">無糖</button>
+        <button class="choice" data-name="微糖" data-cal="60" data-height="18" data-dots="6">微糖</button>
+        <button class="choice active" data-name="半糖" data-cal="120" data-height="35" data-dots="14">半糖</button>
+        <button class="choice" data-name="全糖" data-cal="220" data-height="58" data-dots="26">全糖</button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <label class="title">4. 冰塊</label>
+      <div class="btn-group" id="iceGroup">
+        <button class="choice" data-name="去冰" data-count="0">去冰</button>
+        <button class="choice" data-name="微冰" data-count="2">微冰</button>
+        <button class="choice active" data-name="少冰" data-count="5">少冰</button>
+        <button class="choice" data-name="正常冰" data-count="9">正常冰</button>
+      </div>
+    </div>
+
+    <button class="order-btn" id="makeBtn" onclick="startMakingDrink()">開始搖飲料！</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="receipt-tag" id="receiptTag">ORDER COMPLETED</div>
+      <div class="cal-badge" id="calText"></div>
+      <div id="commentText"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    base: { name: "紅茶", color: "#a44a2a", cal: 10 },
+    toppings: [],
+    sugar: { name: "半糖", cal: 120, height: 35, dots: 14 },
+    ice: { name: "少冰", count: 5 }
+  };
+
+  let isMaking = false;
+
+  function setupSingleChoice(groupId, onSelect) {
+    const group = document.getElementById(groupId);
+    group.addEventListener("click", (e) => {
+      if (isMaking || !e.target.classList.contains("choice")) return;
+      group.querySelectorAll(".choice").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      onSelect(e.target);
+      renderDrink();
+    });
+  }
+
+  setupSingleChoice("baseGroup", (btn) => {
+    state.base = { name: btn.dataset.name, color: btn.dataset.color, cal: Number(btn.dataset.cal) };
+  });
+  setupSingleChoice("sugarGroup", (btn) => {
+    state.sugar = {
+      name: btn.dataset.name,
+      cal: Number(btn.dataset.cal),
+      height: Number(btn.dataset.height),
+      dots: Number(btn.dataset.dots)
+    };
+  });
+  setupSingleChoice("iceGroup", (btn) => {
+    state.ice = { name: btn.dataset.name, count: Number(btn.dataset.count) };
+  });
+
+  document.getElementById("toppingGroup").addEventListener("click", (e) => {
+    if (isMaking || !e.target.classList.contains("choice")) return;
+    e.target.classList.toggle("active");
+    const type = e.target.dataset.type;
+    const exists = state.toppings.find(t => t.type === type);
+    if (exists) {
+      state.toppings = state.toppings.filter(t => t.type !== type);
+    } else {
+      state.toppings.push({ type, name: e.target.dataset.name, cal: Number(e.target.dataset.cal) });
+    }
+    renderDrink();
+  });
+
+  function renderSugarVisual(animateGranules = false) {
+    const sugarLayer = document.getElementById("sugarLayer");
+    const sugarGranules = document.getElementById("sugarGranules");
+
+    sugarLayer.style.height = `${state.sugar.height}%`;
+    sugarGranules.innerHTML = "";
+
+    for (let i = 0; i < state.sugar.dots; i++) {
+      const dot = document.createElement("div");
+      dot.className = "sugar-dot";
+      if (animateGranules) {
+        dot.style.animationDelay = `${i * 0.025}s`;
+      } else {
+        dot.style.animation = "none";
+        dot.style.opacity = "0.35";
+      }
+      sugarGranules.appendChild(dot);
+    }
+  }
+
+  function renderDrink(animateDrop = false) {
+    const teaLiquid = document.getElementById("teaLiquid");
+    const iceLayer = document.getElementById("iceLayer");
+    const toppingsLayer = document.getElementById("toppingsLayer");
+
+    teaLiquid.style.background = state.base.color;
+
+    iceLayer.innerHTML = "";
+    for (let i = 0; i < state.ice.count; i++) {
+      const cube = document.createElement("div");
+      cube.className = "ice-cube";
+      iceLayer.appendChild(cube);
+    }
+
+    toppingsLayer.innerHTML = "";
+    state.toppings.forEach(t => {
+      if (t.type === "boba" || t.type === "coconut") {
+        const block = document.createElement("div");
+        block.className = "topping-block";
+        for (let i = 0; i < 12; i++) {
+          const dot = document.createElement("div");
+          dot.className = t.type;
+          if (animateDrop) {
+            dot.style.animationDelay = `${i * 0.035}s`;
+          } else {
+            dot.style.animation = "none";
+          }
+          block.appendChild(dot);
+        }
+        toppingsLayer.appendChild(block);
+      } else {
+        const layer = document.createElement("div");
+        layer.className = t.type;
+        toppingsLayer.appendChild(layer);
+      }
+    });
+
+    renderSugarVisual(false);
+
+    const topNames = state.toppings.map(t => t.name).join("＋");
+    document.getElementById("drinkSummary").innerText =
+      `${topNames ? topNames + " " : ""}${state.base.name}（${state.sugar.name}／${state.ice.name}）`;
+  }
+
+  function setStep(currentStep) {
+    for (let i = 1; i <= 5; i++) {
+      const el = document.getElementById(`step${i}`);
+      el.classList.remove("active", "done");
+      if (i < currentStep) el.classList.add("done");
+      else if (i === currentStep) el.classList.add("active");
+    }
+  }
+
+  function clearSteps() {
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById(`step${i}`).classList.remove("active", "done");
+    }
+  }
+
+  const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+  async function startMakingDrink() {
+    if (isMaking) return;
+    isMaking = true;
+
+    const btn = document.getElementById("makeBtn");
+    const badge = document.getElementById("statusBadge");
+    const assembly = document.getElementById("drinkAssembly");
+    const teaLiquid = document.getElementById("teaLiquid");
+    const sugarLayer = document.getElementById("sugarLayer");
+    const iceLayer = document.getElementById("iceLayer");
+    const toppingsLayer = document.getElementById("toppingsLayer");
+    const lid = document.getElementById("cupLid");
+    const straw = document.getElementById("straw");
+    const sparkles = document.getElementById("sparkles");
+    const resultBox = document.getElementById("resultBox");
+
+    btn.disabled = true;
+    resultBox.style.display = "none";
+    clearSteps();
+
+    teaLiquid.classList.remove("filled");
+    sugarLayer.classList.remove("show");
+    sugarLayer.style.height = "0%";
+    iceLayer.classList.remove("show");
+    toppingsLayer.classList.remove("show");
+    lid.classList.remove("show");
+    straw.classList.remove("show");
+    sparkles.classList.remove("active");
+
+    renderDrink(true);
+
+    // 1. 放入配料
+    setStep(1);
+    badge.innerText = state.toppings.length
+      ? `🥄 正在放入 ${state.toppings.map(t => t.name).join("、")}...`
+      : "🫗 未加配料，準備空杯中...";
+    await wait(550);
+    toppingsLayer.classList.add("show");
+    await wait(550);
+
+    // 2. 倒入茶底與加糖
+    setStep(2);
+    badge.innerText = `🍵 倒入${state.base.name}，加入${state.sugar.name}...`;
+    teaLiquid.classList.add("filled");
+    await wait(350);
+    renderSugarVisual(true);
+    sugarLayer.classList.add("show");
+    await wait(650);
+
+    // 3. 加入冰塊
+    setStep(3);
+    badge.innerText = `🧊 放入${state.ice.name}...`;
+    iceLayer.classList.add("show");
+    await wait(550);
+
+    // 4. 蓋蓋搖勻
+    setStep(4);
+    badge.innerText = "🥤 蓋上杯蓋，大力搖勻中！";
+    lid.classList.add("show");
+    await wait(250);
+    assembly.classList.add("shaking");
+    sparkles.classList.add("active");
+    await wait(950);
+    assembly.classList.remove("shaking");
+    sparkles.classList.remove("active");
+
+    // 5. 插吸管完成
+    setStep(5);
+    badge.innerText = "🎉 插上吸管，飲料完成！";
+    straw.classList.add("show");
+    await wait(300);
+    document.getElementById("step5").classList.remove("active");
+    document.getElementById("step5").classList.add("done");
+
+    const totalCal = state.base.cal + state.sugar.cal + state.toppings.reduce((sum, t) => sum + t.cal, 0);
+    let comment = "";
+    if (totalCal <= 50) {
+      comment = "🌿 養生系代表！這杯喝下去幾乎沒負擔，適合邊讀書邊假裝自己很自律。";
+    } else if (totalCal <= 200) {
+      comment = "😌 黃金平衡！有一點甜又不會太罪惡，剛剛好拯救下午想睡覺的你。";
+    } else if (totalCal <= 400) {
+      comment = "😋 快樂肥宅水等級！段考壓力大喝這杯剛剛好，熱量什麼的明天再說。";
+    } else {
+      comment = "🚨 糖分警報！這已經不是飲料，是一份可以吸的甜點了，記得多走兩圈操場！";
+    }
+    if (state.sugar.name === "全糖") {
+      comment += "（你是台南人嗎？）";
+    }
+
+    const orderNum = String(Math.floor(Math.random() * 900) + 100);
+    document.getElementById("receiptTag").innerText = `出杯號碼 #${orderNum}`;
+    document.getElementById("calText").innerText = `預估總熱量：約 ${totalCal} 大卡`;
+    document.getElementById("commentText").innerText = comment;
+    resultBox.style.display = "block";
+
+    btn.disabled = false;
+    isMaking = false;
+  }
+
+  renderDrink(false);
+</script>
+</body>
+</html>

@@ -136,19 +136,18 @@
       top: -45px;
       left: 50%;
       transform: translateX(-50%);
-      width: 12px;
+      width: 14px;
       height: 0;
-      background: var(--sauce-color, #4a2511);
-      border-radius: 0 0 10px 10px;
+      background: var(--sauce-stream, rgba(74, 37, 17, 0.72));
+      border-radius: 0 0 12px 12px;
       opacity: 0;
       z-index: 7;
       pointer-events: none;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
       transition: height 0.22s ease, opacity 0.18s ease;
     }
     .sauce-pour-stream.pouring {
       height: 145px;
-      opacity: 0.95;
+      opacity: 1;
     }
 
     .griddle {
@@ -200,7 +199,7 @@
                   width 0.55s cubic-bezier(0.34, 1.45, 0.64, 1),
                   height 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
       overflow: hidden;
-      box-shadow: inset 0 0 14px rgba(180, 83, 9, 0.18);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.14);
     }
     .crepe.spread {
       transform: scale(1);
@@ -219,7 +218,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(255,255,255,0.18), transparent 45%, rgba(0,0,0,0.14));
+      background: linear-gradient(90deg, rgba(255,255,255,0.16), transparent 45%, rgba(0,0,0,0.16));
       border-radius: inherit;
       z-index: 5;
       pointer-events: none;
@@ -231,7 +230,7 @@
       transition: opacity 0.22s ease, transform 0.35s ease;
     }
 
-    /* 淋醬展示層：醬汁底＋螺旋線（在餡料下方打底） */
+    /* 淋醬展示層：只有半透明醬底，沒有線條 */
     .sauce-layer {
       position: absolute;
       inset: 0;
@@ -245,42 +244,16 @@
     }
     .sauce-base-pool {
       position: absolute;
-      inset: 14%;
-      border-radius: 50%;
+      inset: 12%;
+      border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
       background: var(--sauce-base, transparent);
-      transform: scale(0.2);
+      transform: scale(0.15);
       opacity: 0;
       animation: poolSpread 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes poolSpread {
-      0% { transform: scale(0.2); opacity: 0; }
+      0% { transform: scale(0.15); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
-    }
-    .sauce-swirl-outer {
-      position: absolute;
-      inset: 14%;
-      border-radius: 50%;
-      border-top: 6px solid var(--sauce-color);
-      border-right: 6px solid var(--sauce-color);
-      border-bottom: 4px solid transparent;
-      border-left: 4px solid transparent;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
-      animation: saucePourIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-    }
-    .sauce-swirl-inner {
-      position: absolute;
-      inset: 30%;
-      border-radius: 50%;
-      border-top: 5px solid var(--sauce-color);
-      border-left: 5px solid var(--sauce-color);
-      border-bottom: 3px solid transparent;
-      border-right: 3px solid transparent;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.24));
-      animation: saucePourIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-    }
-    @keyframes saucePourIn {
-      0% { transform: scale(0.3) rotate(-65deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
     }
 
     /* 餡料層與造型（疊在醬汁上方） */
@@ -577,28 +550,28 @@
       </div>
     </div>
 
-    <div class="hint-text" id="hintText">提示：先淋醬打底，再把餡料鋪上去，最後捲起來出餐</div>
+    <div class="hint-text" id="hintText">提示：不同餅皮口味顏色不同，先淋半透明醬底再放餡料</div>
   </div>
 
   <div>
     <h1>🥞 可麗餅動手做挑戰</h1>
 
     <div class="option-group">
-      <label class="title">餅皮口味（倒麵糊前可切換）</label>
+      <label class="title">餅皮口味（倒麵糊前可切換，顏色各有不同）</label>
       <div class="btn-group" id="doughGroup">
-        <button class="choice active" data-name="原味奶香餅皮" data-cal="140">原味奶香</button>
-        <button class="choice" data-name="抹茶餅皮" data-cal="160">抹茶餅皮</button>
-        <button class="choice" data-name="可可餅皮" data-cal="175">可可餅皮</button>
+        <button class="choice active" data-type="original" data-name="原味奶香餅皮" data-cal="140">原味奶香</button>
+        <button class="choice" data-type="matcha" data-name="抹茶餅皮" data-cal="160">抹茶餅皮</button>
+        <button class="choice" data-type="cocoa" data-name="可可餅皮" data-cal="175">可可餅皮</button>
       </div>
     </div>
 
     <div class="option-group">
-      <label class="title">淋醬選擇（步驟 3 先淋上去）</label>
+      <label class="title">淋醬選擇（步驟 3 先淋半透明醬底）</label>
       <div class="btn-group" id="sauceGroup">
-        <button class="choice" data-name="不加醬" data-color="transparent" data-base="transparent" data-cal="0">不加醬</button>
-        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-base="rgba(74, 37, 17, 0.34)" data-cal="75">🍫 巧克力醬</button>
-        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-base="rgba(217, 119, 6, 0.34)" data-cal="70">🍯 焦糖醬</button>
-        <button class="choice" data-name="煉乳" data-color="#fffbeb" data-base="rgba(255, 251, 235, 0.52)" data-cal="90">🥛 煉乳</button>
+        <button class="choice" data-name="不加醬" data-base="transparent" data-stream="transparent" data-cal="0">不加醬</button>
+        <button class="choice active" data-name="巧克力醬" data-base="rgba(74, 37, 17, 0.42)" data-stream="rgba(74, 37, 17, 0.72)" data-cal="75">🍫 巧克力醬</button>
+        <button class="choice" data-name="焦糖醬" data-base="rgba(217, 119, 6, 0.42)" data-stream="rgba(217, 119, 6, 0.72)" data-cal="70">🍯 焦糖醬</button>
+        <button class="choice" data-name="煉乳" data-base="rgba(255, 251, 235, 0.56)" data-stream="rgba(255, 251, 235, 0.85)" data-cal="90">🥛 煉乳</button>
       </div>
     </div>
 
@@ -632,6 +605,33 @@
 </div>
 
 <script>
+  const DOUGH_PALETTES = {
+    original: {
+      rawBg: "#fef3c7",
+      rawBorder: "#fde68a",
+      midBg: "radial-gradient(circle at center, #fde047 25%, #f59e0b 90%)",
+      midBorder: "#d97706",
+      doneBg: "radial-gradient(circle at center, #f5d08a 25%, #d97706 82%, #92400e 100%)",
+      doneBorder: "#92400e"
+    },
+    matcha: {
+      rawBg: "#dcfce7",
+      rawBorder: "#86efac",
+      midBg: "radial-gradient(circle at center, #86efac 25%, #4ade80 90%)",
+      midBorder: "#22c55e",
+      doneBg: "radial-gradient(circle at center, #4ade80 22%, #16a34a 82%, #14532d 100%)",
+      doneBorder: "#14532d"
+    },
+    cocoa: {
+      rawBg: "#a16207",
+      rawBorder: "#78350f",
+      midBg: "radial-gradient(circle at center, #92400e 25%, #78350f 90%)",
+      midBorder: "#451a03",
+      doneBg: "radial-gradient(circle at center, #78350f 22%, #451a03 82%, #290f02 100%)",
+      doneBorder: "#290f02"
+    }
+  };
+
   const FILLING_DEFS = {
     strawberry: { type: "strawberry", name: "草莓", pieceClass: "piece-strawberry", count: 4, cal: 55 },
     banana:     { type: "banana", name: "香蕉切片", pieceClass: "piece-banana", count: 4, cal: 85 },
@@ -645,8 +645,8 @@
 
   const state = {
     step: 1,
-    dough: { name: "原味奶香餅皮", cal: 140 },
-    sauce: { name: "巧克力醬", color: "#4a2511", base: "rgba(74, 37, 17, 0.34)", cal: 75 },
+    dough: { type: "original", name: "原味奶香餅皮", cal: 140 },
+    sauce: { name: "巧克力醬", base: "rgba(74, 37, 17, 0.42)", stream: "rgba(74, 37, 17, 0.72)", cal: 75 },
     sauceApplied: false,
     selectedFillingKey: "strawberry",
     placedFillings: [],
@@ -669,11 +669,30 @@
   const cookPercentText = document.getElementById("cookPercentText");
   const resultBox = document.getElementById("resultBox");
 
+  function applyDoughColorByProgress(p) {
+    const palette = DOUGH_PALETTES[state.dough.type] || DOUGH_PALETTES.original;
+    if (p < 50) {
+      crepe.style.background = palette.rawBg;
+      crepe.style.borderColor = palette.rawBorder;
+    } else if (p < 85) {
+      crepe.style.background = palette.midBg;
+      crepe.style.borderColor = palette.midBorder;
+    } else {
+      crepe.style.background = palette.doneBg;
+      crepe.style.borderColor = palette.doneBorder;
+    }
+  }
+
   document.getElementById("doughGroup").addEventListener("click", (e) => {
     if (state.step !== 1 || !e.target.classList.contains("choice")) return;
     document.querySelectorAll("#doughGroup .choice").forEach(b => b.classList.remove("active"));
     e.target.classList.add("active");
-    state.dough = { name: e.target.dataset.name, cal: Number(e.target.dataset.cal) };
+    state.dough = {
+      type: e.target.dataset.type,
+      name: e.target.dataset.name,
+      cal: Number(e.target.dataset.cal)
+    };
+    applyDoughColorByProgress(0);
   });
 
   document.getElementById("sauceGroup").addEventListener("click", (e) => {
@@ -682,8 +701,8 @@
     e.target.classList.add("active");
     state.sauce = {
       name: e.target.dataset.name,
-      color: e.target.dataset.color,
       base: e.target.dataset.base,
+      stream: e.target.dataset.stream,
       cal: Number(e.target.dataset.cal)
     };
   });
@@ -708,21 +727,12 @@
     const p = Math.min(100, state.cookProgress);
     cookMeterFill.style.width = `${p}%`;
     cookPercentText.innerText = `${p}%`;
-
-    if (p < 50) {
-      crepe.style.background = "#fef08a";
-      crepe.style.borderColor = "#fde047";
-    } else if (p < 85) {
-      crepe.style.background = "radial-gradient(circle at center, #fde047 25%, #f59e0b 90%)";
-      crepe.style.borderColor = "#d97706";
-    } else {
-      crepe.style.background = "radial-gradient(circle at center, #f5d08a 25%, #d97706 82%, #92400e 100%)";
-      crepe.style.borderColor = "#92400e";
-    }
+    applyDoughColorByProgress(p);
   }
 
   function pourDough() {
     if (state.step !== 1) return;
+    applyDoughColorByProgress(0);
     crepe.classList.add("spread");
     state.step = 2;
     cookMeterWrap.classList.add("show");
@@ -730,7 +740,7 @@
     renderControls();
     updateStepPills();
     badge.innerText = "步驟 2：按「開始煎烤」或點煎台，控制熟度！";
-    hintText.innerText = "建議烤到 65%～85% 金黃色最剛好，熟了就按「完成煎烤」";
+    hintText.innerText = "建議烤到 65%～85% 熟度最剛好，熟了就按「完成煎烤」";
   }
 
   function startCooking() {
@@ -765,7 +775,7 @@
     renderControls();
     updateStepPills();
     badge.innerText = "步驟 3：先淋醬打底！按「淋上醬汁」或點餅皮";
-    hintText.innerText = "醬汁會從上方倒下來鋪成一層底，接著就能放餡料囉";
+    hintText.innerText = "醬汁會從上方倒下來鋪成半透明醬底，接著就能放餡料囉";
   }
 
   function applySauce() {
@@ -773,17 +783,12 @@
     state.sauceApplied = true;
     sauceLayer.innerHTML = "";
 
-    if (state.sauce.color !== "transparent") {
-      saucePourStream.style.setProperty("--sauce-color", state.sauce.color);
+    if (state.sauce.base !== "transparent") {
+      saucePourStream.style.setProperty("--sauce-stream", state.sauce.stream);
       saucePourStream.classList.add("pouring");
 
-      sauceLayer.style.setProperty("--sauce-color", state.sauce.color);
       sauceLayer.style.setProperty("--sauce-base", state.sauce.base);
-      sauceLayer.innerHTML = `
-        <div class="sauce-base-pool"></div>
-        <div class="sauce-swirl-outer"></div>
-        <div class="sauce-swirl-inner"></div>
-      `;
+      sauceLayer.innerHTML = `<div class="sauce-base-pool"></div>`;
 
       setTimeout(() => {
         saucePourStream.classList.remove("pouring");
@@ -795,7 +800,7 @@
     renderControls();
     updateStepPills();
     badge.innerText = "步驟 4：現在放餡料！點餅皮或按「放上所選餡料」";
-    hintText.innerText = "餡料會鋪在醬汁上，想加幾樣都可以，放好按「準備捲起」";
+    hintText.innerText = "餡料會鋪在半透明醬底上，想加幾樣都可以，放好按「下一步：捲起」";
   }
 
   function placeFillingAt(xPercent, yPercent) {
@@ -936,8 +941,7 @@
     state.cookProgress = 0;
 
     crepe.classList.remove("spread", "rolled");
-    crepe.style.background = "#fef3c7";
-    crepe.style.borderColor = "#fde68a";
+    applyDoughColorByProgress(0);
     fillingsLayer.innerHTML = "";
     sauceLayer.innerHTML = "";
     sauceLayer.classList.remove("show");
@@ -949,9 +953,10 @@
     updateStepPills();
     renderControls();
     badge.innerText = "步驟 1：選好餅皮口味，按「倒麵糊」或點煎台";
-    hintText.innerText = "提示：先淋醬打底，再把餡料鋪上去，最後捲起來出餐";
+    hintText.innerText = "提示：不同餅皮口味顏色不同，先淋半透明醬底再放餡料";
   }
 
+  applyDoughColorByProgress(0);
   updateStepPills();
   renderControls();
 </script>

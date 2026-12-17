@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>可麗餅客製化製作遊戲</title>
+  <title>可麗餅動手做挑戰</title>
   <style>
     * { box-sizing: border-box; font-family: "Microsoft JhengHei", sans-serif; }
     body {
       margin: 0;
-      padding: 30px 20px;
+      padding: 28px 18px;
       background: #fff7ed;
       color: #432818;
       display: flex;
@@ -16,24 +16,24 @@
     }
     .container {
       background: #ffffff;
-      max-width: 900px;
+      max-width: 920px;
       width: 100%;
       border-radius: 22px;
-      padding: 30px;
+      padding: 28px;
       box-shadow: 0 12px 32px rgba(67, 40, 24, 0.12);
       display: grid;
       grid-template-columns: 1fr 1.25fr;
-      gap: 30px;
+      gap: 28px;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 740px) {
       .container { grid-template-columns: 1fr; }
     }
 
-    /* 左側：煎台與可麗餅視覺區 */
+    /* 左側：煎台與可麗餅互動區 */
     .preview-area {
       background: linear-gradient(180deg, #fffaf2 0%, #fde8cc 100%);
       border-radius: 18px;
-      padding: 24px 18px;
+      padding: 22px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -50,40 +50,83 @@
       font-size: 13px;
       font-weight: bold;
       margin-bottom: 12px;
-      min-height: 30px;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       text-align: center;
       z-index: 5;
     }
 
-    .steps-box {
+    /* 5 步驟進度指示 */
+    .steps-bar {
       width: 100%;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #fed7aa;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 22px;
-      font-size: 13px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
       z-index: 5;
     }
-    .step-item {
-      padding: 3px 6px;
-      border-radius: 6px;
+    .step-pill {
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid #fed7aa;
       color: #9a7b66;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 6px 4px;
+      border-radius: 10px;
+      text-align: center;
       transition: all 0.2s ease;
     }
-    .step-item.active {
-      background: #ffedd5;
-      color: #c2410c;
-      font-weight: bold;
+    .step-pill.active {
+      background: #ea580c;
+      color: #ffffff;
+      border-color: #ea580c;
+      transform: translateY(-2px);
     }
-    .step-item.done {
+    .step-pill.done {
+      background: #dcfce7;
       color: #15803d;
+      border-color: #86efac;
+    }
+
+    /* 熟度進度條 */
+    .cook-meter-wrap {
+      width: 100%;
+      max-width: 240px;
+      margin-bottom: 12px;
+      display: none;
+      z-index: 5;
+    }
+    .cook-meter-wrap.show {
+      display: block;
+    }
+    .cook-meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: bold;
+      color: #9a3412;
+      margin-bottom: 4px;
+    }
+    .cook-meter-bg {
+      width: 100%;
+      height: 10px;
+      background: #fed7aa;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cook-meter-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #fde047, #f97316, #b45309);
+      transition: width 0.12s linear;
     }
 
     /* 煎台圓盤 */
     .griddle {
-      width: 220px;
-      height: 220px;
+      width: 224px;
+      height: 224px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #4b5563, #1f2937 75%, #111827);
       border: 6px solid #374151;
@@ -92,6 +135,8 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      cursor: pointer;
+      user-select: none;
       z-index: 3;
     }
     .griddle.hot::after {
@@ -110,8 +155,8 @@
 
     /* 可麗餅本體 */
     .crepe {
-      width: 186px;
-      height: 186px;
+      width: 188px;
+      height: 188px;
       border-radius: 50%;
       background: #fef3c7;
       border: 3px solid #fde68a;
@@ -121,21 +166,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.25s ease,
-                  background-color 0.8s ease,
-                  border-color 0.8s ease,
-                  border-radius 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+                  background-color 0.25s ease,
+                  border-color 0.25s ease,
+                  border-radius 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
       overflow: hidden;
       box-shadow: inset 0 0 14px rgba(180, 83, 9, 0.18);
     }
     .crepe.spread {
       transform: scale(1);
       opacity: 1;
-    }
-    .crepe.baked {
-      background: radial-gradient(circle at center, #f5d08a 30%, #e09f3e 82%, #b4651e 100%);
-      border-color: #b4651e;
     }
     .crepe.folded {
       border-radius: 95% 15% 95% 15% / 95% 15% 95% 15%;
@@ -148,27 +189,20 @@
       position: relative;
       width: 100%;
       height: 100%;
-      opacity: 0;
-      transform: translateY(-35px);
-      transition: all 0.45s cubic-bezier(0.34, 1.45, 0.64, 1);
       z-index: 2;
+      pointer-events: none;
     }
-    .fillings-layer.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
     .topping-chip {
       position: absolute;
       padding: 3px 8px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: bold;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-      animation: dropTopping 0.42s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      animation: dropTopping 0.35s cubic-bezier(0.34, 1.45, 0.64, 1) both;
     }
     @keyframes dropTopping {
-      0% { transform: translateY(-55px) scale(0.7); opacity: 0; }
+      0% { transform: translateY(-35px) scale(0.7); opacity: 0; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
 
@@ -177,7 +211,7 @@
       position: absolute;
       inset: 0;
       opacity: 0;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.35s ease;
       pointer-events: none;
       z-index: 3;
     }
@@ -189,16 +223,26 @@
       inset: 16%;
       border-radius: 50%;
       border: 5px dashed transparent;
-      animation: drizzleSpin 0.6s ease forwards;
+      animation: drizzleSpin 0.5s ease forwards;
     }
     @keyframes drizzleSpin {
-      from { transform: scale(0.4) rotate(-45deg); opacity: 0; }
-      to { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      from { transform: scale(0.45) rotate(-45deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 0.92; }
     }
 
-    /* 右側：點餐選項區 */
+    .hint-text {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #7c2d12;
+      text-align: center;
+      min-height: 20px;
+      z-index: 4;
+    }
+
+    /* 右側：手動操作面板 */
     h1 {
-      margin: 0 0 14px 0;
+      margin: 0 0 12px 0;
       font-size: 24px;
       color: #432818;
     }
@@ -208,8 +252,8 @@
     .option-group label.title {
       display: block;
       font-weight: bold;
-      margin-bottom: 8px;
-      font-size: 15px;
+      margin-bottom: 6px;
+      font-size: 14px;
     }
     .btn-group {
       display: flex;
@@ -223,8 +267,8 @@
       padding: 6px 12px;
       border-radius: 20px;
       cursor: pointer;
-      font-size: 14px;
-      transition: all 0.2s ease;
+      font-size: 13px;
+      transition: all 0.18s ease;
     }
     button.choice.active {
       background: #ea580c;
@@ -232,28 +276,56 @@
       border-color: #ea580c;
     }
 
-    .make-btn {
-      width: 100%;
-      padding: 12px;
-      background: #432818;
-      color: #ffffff;
+    .action-panel {
+      background: #fffaf5;
+      border: 1.5px solid #fed7aa;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button.action-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 11px 14px;
       border: none;
-      border-radius: 12px;
-      font-size: 16px;
+      border-radius: 10px;
+      font-size: 14px;
       font-weight: bold;
       cursor: pointer;
-      margin-top: 8px;
-      transition: background 0.2s ease, transform 0.1s ease;
+      transition: transform 0.1s ease, background 0.18s ease, opacity 0.18s ease;
     }
-    .make-btn:hover:not(:disabled) {
+    button.action-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    button.action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: #ea580c;
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #c2410c;
+    }
+    .btn-secondary {
+      background: #432818;
+      color: #ffffff;
+    }
+    .btn-secondary:hover:not(:disabled) {
       background: #2b180e;
     }
-    .make-btn:active:not(:disabled) {
-      transform: scale(0.99);
+    .btn-ghost {
+      background: #f3e8dc;
+      color: #432818;
     }
-    .make-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .btn-ghost:hover:not(:disabled) {
+      background: #e6d5c3;
     }
 
     .result-box {
@@ -290,31 +362,41 @@
 
 <div class="container">
   <div class="preview-area">
-    <div class="status-badge" id="statusBadge">等待製作中...</div>
+    <div class="status-badge" id="statusBadge">步驟 1：選好餅皮口味，按「倒麵糊」或點煎台</div>
 
-    <div class="steps-box" id="stepsBox">
-      <div class="step-item" id="step1">1. 倒麵糊並攤平</div>
-      <div class="step-item" id="step2">2. 煎烤至金黃餅皮</div>
-      <div class="step-item" id="step3">3. 鋪上餡料</div>
-      <div class="step-item" id="step4">4. 淋上醬汁</div>
-      <div class="step-item" id="step5">5. 摺疊出餐完成</div>
+    <div class="steps-bar">
+      <div class="step-pill active" id="pill1">1. 倒麵糊</div>
+      <div class="step-pill" id="pill2">2. 煎烤</div>
+      <div class="step-pill" id="pill3">3. 放餡料</div>
+      <div class="step-pill" id="pill4">4. 淋醬</div>
+      <div class="step-pill" id="pill5">5. 摺疊</div>
     </div>
 
-    <div class="griddle" id="griddle">
+    <div class="cook-meter-wrap" id="cookMeterWrap">
+      <div class="cook-meter-label">
+        <span>餅皮熟度</span>
+        <span id="cookPercentText">0%</span>
+      </div>
+      <div class="cook-meter-bg">
+        <div class="cook-meter-fill" id="cookMeterFill"></div>
+      </div>
+    </div>
+
+    <div class="griddle" id="griddle" onclick="handleGriddleClick()">
       <div class="crepe" id="crepe">
         <div class="fillings-layer" id="fillingsLayer"></div>
         <div class="sauce-layer" id="sauceLayer"></div>
       </div>
     </div>
 
-    <p id="crepeSummary" style="margin-top: 14px; font-weight: bold; text-align: center; z-index: 4;"></p>
+    <div class="hint-text" id="hintText">提示：放餡料時可以直接點餅皮，或按「放上這項餡料」</div>
   </div>
 
   <div>
-    <h1>🥞 日式／法式可麗餅製作機</h1>
+    <h1>🥞 可麗餅動手做挑戰</h1>
 
     <div class="option-group">
-      <label class="title">1. 選擇餅皮口味</label>
+      <label class="title">餅皮口味（倒麵糊前可切換）</label>
       <div class="btn-group" id="doughGroup">
         <button class="choice active" data-name="原味奶香餅皮" data-cal="140">原味奶香</button>
         <button class="choice" data-name="抹茶餅皮" data-cal="160">抹茶餅皮</button>
@@ -323,26 +405,33 @@
     </div>
 
     <div class="option-group">
-      <label class="title">2. 選擇餡料（可複選）</label>
+      <label class="title">餡料選擇（步驟 3 自己鋪上去）</label>
       <div class="btn-group" id="fillingGroup">
-        <button class="choice" data-type="strawberry" data-name="草莓" data-icon="🍓草莓" data-bg="#ffe4e6" data-fg="#be123c" data-cal="55">草莓 (+55)</button>
-        <button class="choice" data-type="banana" data-name="香蕉" data-icon="🍌香蕉" data-bg="#fef9c3" data-fg="#854d0e" data-cal="85">香蕉 (+85)</button>
-        <button class="choice" data-type="custard" data-name="卡士達" data-icon="🍮卡士達" data-bg="#fef3c7" data-fg="#92400e" data-cal="110">卡士達 (+110)</button>
-        <button class="choice" data-type="icecream" data-name="香草冰淇淋" data-icon="🍨冰淇淋" data-bg="#f1f5f9" data-fg="#1e293b" data-cal="140">冰淇淋 (+140)</button>
+        <button class="choice active" data-type="strawberry" data-name="草莓" data-icon="🍓草莓" data-bg="#ffe4e6" data-fg="#be123c" data-cal="55">🍓 草莓 (+55)</button>
+        <button class="choice" data-type="banana" data-name="香蕉" data-icon="🍌香蕉" data-bg="#fef9c3" data-fg="#854d0e" data-cal="85">🍌 香蕉 (+85)</button>
+        <button class="choice" data-type="custard" data-name="卡士達" data-icon="🍮卡士達" data-bg="#fef3c7" data-fg="#92400e" data-cal="110">🍮 卡士達 (+110)</button>
+        <button class="choice" data-type="icecream" data-name="香草冰淇淋" data-icon="🍨冰淇淋" data-bg="#f1f5f9" data-fg="#1e293b" data-cal="140">🍨 冰淇淋 (+140)</button>
       </div>
     </div>
 
     <div class="option-group">
-      <label class="title">3. 選擇淋醬</label>
+      <label class="title">淋醬選擇（步驟 4 淋上去）</label>
       <div class="btn-group" id="sauceGroup">
         <button class="choice" data-name="不加醬" data-color="transparent" data-cal="0">不加醬</button>
-        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-cal="75">巧克力醬</button>
-        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-cal="70">焦糖醬</button>
-        <button class="choice" data-name="煉乳" data-color="#fefce8" data-cal="90">煉乳</button>
+        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-cal="75">🍫 巧克力醬</button>
+        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-cal="70">🍯 焦糖醬</button>
+        <button class="choice" data-name="煉乳" data-color="#fefce8" data-cal="90">🥛 煉乳</button>
       </div>
     </div>
 
-    <button class="make-btn" id="makeBtn" onclick="startMakingCrepe()">開始做可麗餅！</button>
+    <div class="action-panel">
+      <div class="action-row" id="stepControls">
+        <!-- 由 JS 依目前步驟動態切換可按的動作 -->
+      </div>
+      <div class="action-row" style="margin-top: 10px;">
+        <button class="action-btn btn-ghost" onclick="resetGame()">🔄 重新做一份</button>
+      </div>
+    </div>
 
     <div class="result-box" id="resultBox">
       <div class="order-tag" id="orderTag">ORDER READY</div>
@@ -353,192 +442,220 @@
 </div>
 
 <script>
-  const state = {
-    dough: { name: "原味奶香餅皮", cal: 140 },
-    fillings: [],
-    sauce: { name: "巧克力醬", color: "#4a2511", cal: 75 }
+  const FILLING_DEFS = {
+    strawberry: { type: "strawberry", name: "草莓", icon: "🍓草莓", bg: "#ffe4e6", fg: "#be123c", cal: 55 },
+    banana:     { type: "banana", name: "香蕉", icon: "🍌香蕉", bg: "#fef9c3", fg: "#854d0e", cal: 85 },
+    custard:    { type: "custard", name: "卡士達", icon: "🍮卡士達", bg: "#fef3c7", fg: "#92400e", cal: 110 },
+    icecream:   { type: "icecream", name: "香草冰淇淋", icon: "🍨冰淇淋", bg: "#f1f5f9", fg: "#1e293b", cal: 140 }
   };
 
-  let isMaking = false;
+  const state = {
+    step: 1, // 1:倒麵糊 2:煎烤 3:放餡料 4:淋醬 5:摺疊完成
+    dough: { name: "原味奶香餅皮", cal: 140 },
+    selectedFillingKey: "strawberry",
+    placedFillings: [],
+    sauce: { name: "巧克力醬", color: "#4a2511", cal: 75 },
+    sauceApplied: false,
+    cookProgress: 0,
+    isCooking: false
+  };
 
-  function setupSingleChoice(groupId, onSelect) {
-    const group = document.getElementById(groupId);
-    group.addEventListener("click", (e) => {
-      if (isMaking || !e.target.classList.contains("choice")) return;
-      group.querySelectorAll(".choice").forEach(b => b.classList.remove("active"));
-      e.target.classList.add("active");
-      onSelect(e.target);
-      updateSummary();
-    });
-  }
+  let cookInterval = null;
 
-  setupSingleChoice("doughGroup", (btn) => {
-    state.dough = { name: btn.dataset.name, cal: Number(btn.dataset.cal) };
+  const badge = document.getElementById("statusBadge");
+  const griddle = document.getElementById("griddle");
+  const crepe = document.getElementById("crepe");
+  const fillingsLayer = document.getElementById("fillingsLayer");
+  const sauceLayer = document.getElementById("sauceLayer");
+  const hintText = document.getElementById("hintText");
+  const stepControls = document.getElementById("stepControls");
+  const cookMeterWrap = document.getElementById("cookMeterWrap");
+  const cookMeterFill = document.getElementById("cookMeterFill");
+  const cookPercentText = document.getElementById("cookPercentText");
+  const resultBox = document.getElementById("resultBox");
+
+  // 餅皮口味選擇
+  document.getElementById("doughGroup").addEventListener("click", (e) => {
+    if (state.step !== 1 || !e.target.classList.contains("choice")) return;
+    document.querySelectorAll("#doughGroup .choice").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    state.dough = { name: e.target.dataset.name, cal: Number(e.target.dataset.cal) };
   });
 
-  setupSingleChoice("sauceGroup", (btn) => {
+  // 餡料按鈕選擇
+  document.getElementById("fillingGroup").addEventListener("click", (e) => {
+    if (!e.target.classList.contains("choice")) return;
+    document.querySelectorAll("#fillingGroup .choice").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    state.selectedFillingKey = e.target.dataset.type;
+  });
+
+  // 淋醬按鈕選擇
+  document.getElementById("sauceGroup").addEventListener("click", (e) => {
+    if (state.sauceApplied || !e.target.classList.contains("choice")) return;
+    document.querySelectorAll("#sauceGroup .choice").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
     state.sauce = {
-      name: btn.dataset.name,
-      color: btn.dataset.color,
-      cal: Number(btn.dataset.cal)
+      name: e.target.dataset.name,
+      color: e.target.dataset.color,
+      cal: Number(e.target.dataset.cal)
     };
   });
 
-  document.getElementById("fillingGroup").addEventListener("click", (e) => {
-    if (isMaking || !e.target.classList.contains("choice")) return;
-    e.target.classList.toggle("active");
-    const type = e.target.dataset.type;
-    const exists = state.fillings.find(f => f.type === type);
-    if (exists) {
-      state.fillings = state.fillings.filter(f => f.type !== type);
-    } else {
-      state.fillings.push({
-        type,
-        name: e.target.dataset.name,
-        icon: e.target.dataset.icon,
-        bg: e.target.dataset.bg,
-        fg: e.target.dataset.fg,
-        cal: Number(e.target.dataset.cal)
-      });
+  function updateStepPills() {
+    for (let i = 1; i <= 5; i++) {
+      const pill = document.getElementById(`pill${i}`);
+      pill.classList.remove("active", "done");
+      if (i < state.step) pill.classList.add("done");
+      else if (i === state.step) pill.classList.add("active");
     }
-    updateSummary();
-  });
-
-  function updateSummary() {
-    const fillText = state.fillings.length
-      ? state.fillings.map(f => f.name).join("＋")
-      : "無餡料";
-    document.getElementById("crepeSummary").innerText =
-      `${state.dough.name}｜${fillText}｜${state.sauce.name}`;
   }
 
-  function prepareCrepeElements() {
-    const fillingsLayer = document.getElementById("fillingsLayer");
-    const sauceLayer = document.getElementById("sauceLayer");
+  function updateCookVisual() {
+    const p = Math.min(100, state.cookProgress);
+    cookMeterFill.style.width = `${p}%`;
+    cookPercentText.innerText = `${p}%`;
 
-    const spots = [
-      { top: "24%", left: "20%", rot: "-8deg" },
-      { top: "26%", left: "54%", rot: "10deg" },
-      { top: "54%", left: "24%", rot: "7deg" },
-      { top: "56%", left: "52%", rot: "-9deg" }
-    ];
+    // 熟度 0% -> 淺麵糊色，熟度 100% -> 金黃焦香色
+    if (p < 50) {
+      crepe.style.background = "#fef08a";
+      crepe.style.borderColor = "#fde047";
+    } else if (p < 85) {
+      crepe.style.background = "radial-gradient(circle at center, #fde047 25%, #f59e0b 90%)";
+      crepe.style.borderColor = "#d97706";
+    } else {
+      crepe.style.background = "radial-gradient(circle at center, #f5d08a 25%, #d97706 82%, #92400e 100%)";
+      crepe.style.borderColor = "#92400e";
+    }
+  }
 
+  function pourDough() {
+    if (state.step !== 1) return;
+    crepe.classList.add("spread");
+    state.step = 2;
+    cookMeterWrap.classList.add("show");
+    updateCookVisual();
+    renderControls();
+    updateStepPills();
+    badge.innerText = "步驟 2：按住「煎烤餅皮」或點煎台，控制熟度！";
+    hintText.innerText = "建議烤到 65%～85% 金黃色最剛好，熟了就按「完成煎烤」";
+  }
+
+  function startCooking() {
+    if (state.step !== 2 || state.isCooking) return;
+    state.isCooking = true;
+    griddle.classList.add("hot");
+    renderControls();
+
+    cookInterval = setInterval(() => {
+      state.cookProgress = Math.min(100, state.cookProgress + 4);
+      updateCookVisual();
+      if (state.cookProgress >= 100) {
+        stopCookingInterval();
+        badge.innerText = "🔥 已經烤到 100% 囉！快按「完成煎烤」進入下一步";
+      }
+    }, 110);
+  }
+
+  function stopCookingInterval() {
+    state.isCooking = false;
+    griddle.classList.remove("hot");
+    if (cookInterval) {
+      clearInterval(cookInterval);
+      cookInterval = null;
+    }
+  }
+
+  function finishCooking() {
+    if (state.step !== 2) return;
+    stopCookingInterval();
+    state.step = 3;
+    renderControls();
+    updateStepPills();
+    badge.innerText = "步驟 3：自己鋪餡料！點餅皮或按「放上餡料」";
+    hintText.innerText = "想加幾樣就加幾樣，鋪好後按「進入淋醬」";
+  }
+
+  function placeFillingAt(xPercent, yPercent) {
+    if (state.step !== 3) return;
+    const def = FILLING_DEFS[state.selectedFillingKey];
+    state.placedFillings.push(def);
+
+    const chip = document.createElement("div");
+    chip.className = "topping-chip";
+    chip.innerText = def.icon;
+    chip.style.background = def.bg;
+    chip.style.color = def.fg;
+
+    const left = xPercent !== undefined ? Math.max(12, Math.min(68, xPercent - 12)) : (14 + Math.random() * 54);
+    const top = yPercent !== undefined ? Math.max(14, Math.min(72, yPercent - 8)) : (16 + Math.random() * 54);
+    const rot = Math.round((Math.random() - 0.5) * 24);
+
+    chip.style.left = `${left}%`;
+    chip.style.top = `${top}%`;
+    chip.style.transform = `rotate(${rot}deg)`;
+    fillingsLayer.appendChild(chip);
+
+    hintText.innerText = `已鋪上 ${state.placedFillings.length} 份餡料，繼續點或按「進入淋醬」`;
+  }
+
+  function clearFillings() {
+    if (state.step !== 3) return;
+    state.placedFillings = [];
     fillingsLayer.innerHTML = "";
-    state.fillings.forEach((f, idx) => {
-      const spot = spots[idx % spots.length];
-      const chip = document.createElement("div");
-      chip.className = "topping-chip";
-      chip.innerText = f.icon;
-      chip.style.top = spot.top;
-      chip.style.left = spot.left;
-      chip.style.background = f.bg;
-      chip.style.color = f.fg;
-      chip.style.transform = `rotate(${spot.rot})`;
-      chip.style.animationDelay = `${idx * 0.1}s`;
-      fillingsLayer.appendChild(chip);
-    });
+    hintText.innerText = "已清空餡料，重新點餅皮或按鈕鋪料";
+  }
 
+  function goToSauceStep() {
+    if (state.step !== 3) return;
+    state.step = 4;
+    renderControls();
+    updateStepPills();
+    badge.innerText = "步驟 4：選好淋醬，按「淋上醬汁」或點餅皮";
+    hintText.innerText = "淋完醬汁就可以準備摺疊出餐囉！";
+  }
+
+  function applySauce() {
+    if (state.step !== 4 || state.sauceApplied) return;
+    state.sauceApplied = true;
     sauceLayer.innerHTML = "";
+
     if (state.sauce.color !== "transparent") {
       const drizzle = document.createElement("div");
       drizzle.className = "sauce-drizzle";
       drizzle.style.borderColor = state.sauce.color;
       sauceLayer.appendChild(drizzle);
     }
-  }
-
-  function setStep(currentStep) {
-    for (let i = 1; i <= 5; i++) {
-      const el = document.getElementById(`step${i}`);
-      el.classList.remove("active", "done");
-      if (i < currentStep) el.classList.add("done");
-      else if (i === currentStep) el.classList.add("active");
-    }
-  }
-
-  function clearSteps() {
-    for (let i = 1; i <= 5; i++) {
-      document.getElementById(`step${i}`).classList.remove("active", "done");
-    }
-  }
-
-  const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-  async function startMakingCrepe() {
-    if (isMaking) return;
-    isMaking = true;
-
-    const btn = document.getElementById("makeBtn");
-    const badge = document.getElementById("statusBadge");
-    const griddle = document.getElementById("griddle");
-    const crepe = document.getElementById("crepe");
-    const fillingsLayer = document.getElementById("fillingsLayer");
-    const sauceLayer = document.getElementById("sauceLayer");
-    const resultBox = document.getElementById("resultBox");
-
-    btn.disabled = true;
-    resultBox.style.display = "none";
-    clearSteps();
-
-    crepe.classList.remove("spread", "baked", "folded");
-    fillingsLayer.classList.remove("show");
-    sauceLayer.classList.remove("show");
-    griddle.classList.remove("hot");
-
-    prepareCrepeElements();
-
-    // 1. 倒麵糊並攤平
-    setStep(1);
-    badge.innerText = `🥣 倒入${state.dough.name}，圓盤攤平中...`;
-    await wait(160);
-    crepe.classList.add("spread");
-    await wait(700);
-
-    // 2. 煎烤至金黃餅皮
-    setStep(2);
-    badge.innerText = "🔥 煎烤中，餅皮慢慢變金黃...";
-    griddle.classList.add("hot");
-    await wait(200);
-    crepe.classList.add("baked");
-    await wait(800);
-
-    // 3. 鋪上餡料
-    setStep(3);
-    badge.innerText = state.fillings.length
-      ? `🍓 鋪上 ${state.fillings.map(f => f.name).join("、")}...`
-      : "🥞 不加餡料，走純粹餅皮路線";
-    fillingsLayer.classList.add("show");
-    await wait(650);
-
-    // 4. 淋上醬汁
-    setStep(4);
-    badge.innerText = state.sauce.color !== "transparent"
-      ? `🍫 淋上${state.sauce.name}...`
-      : "✨ 跳過淋醬，保持原味";
     sauceLayer.classList.add("show");
-    await wait(600);
 
-    // 5. 摺疊出餐完成
-    setStep(5);
-    badge.innerText = "🎉 摺疊完成，熱騰騰可麗餅出餐！";
-    griddle.classList.remove("hot");
+    state.step = 5;
+    renderControls();
+    updateStepPills();
+    badge.innerText = "步驟 5：按「摺疊出餐！」完成這份可麗餅";
+    hintText.innerText = "最後一步，把可麗餅摺起來！";
+  }
+
+  function foldAndFinish() {
+    if (state.step !== 5) return;
     crepe.classList.add("folded");
-    await wait(450);
-    document.getElementById("step5").classList.remove("active");
-    document.getElementById("step5").classList.add("done");
+    updateStepPills();
+    badge.innerText = "🎉 可麗餅摺疊完成，出餐囉！";
+    hintText.innerText = "完成！下方有熱量與出餐明細";
 
-    const totalCal =
-      state.dough.cal +
-      state.sauce.cal +
-      state.fillings.reduce((sum, f) => sum + f.cal, 0);
+    const fillingCal = state.placedFillings.reduce((sum, f) => sum + f.cal, 0);
+    const totalCal = state.dough.cal + state.sauce.cal + fillingCal;
+
+    let donenessText = "熟度剛好";
+    if (state.cookProgress < 45) donenessText = "偏嫩口感";
+    else if (state.cookProgress >= 85) donenessText = "金黃酥脆";
 
     let comment = "";
-    if (totalCal <= 220) {
-      comment = "🌿 輕食系可麗餅！吃完不會太有罪惡感，適合當下午茶點心。";
-    } else if (totalCal <= 360) {
-      comment = "😋 甜度與飽足感剛剛好！配杯茶或咖啡超搭。";
+    if (totalCal <= 240) {
+      comment = `🌿 輕食系可麗餅（${donenessText}），吃完不會太有罪惡感！`;
+    } else if (totalCal <= 400) {
+      comment = `😋 甜度與飽足感很均衡（${donenessText}），下午茶剛剛好！`;
     } else {
-      comment = "🚨 幸福爆表系！這份可麗餅份量跟甜度都很有誠意，吃完整份超滿足！";
+      comment = `🚨 豪華爆餡系（${donenessText}），料多實在超滿足！`;
     }
 
     const orderNum = String(Math.floor(Math.random() * 900) + 100);
@@ -546,12 +663,87 @@
     document.getElementById("calText").innerText = `預估總熱量：約 ${totalCal} 大卡`;
     document.getElementById("commentText").innerText = comment;
     resultBox.style.display = "block";
-
-    btn.disabled = false;
-    isMaking = false;
+    renderControls();
   }
 
-  updateSummary();
+  function handleGriddleClick(e) {
+    if (state.step === 1) {
+      pourDough();
+    } else if (state.step === 2) {
+      if (!state.isCooking) startCooking();
+      else finishCooking();
+    } else if (state.step === 3 && e) {
+      const rect = crepe.getBoundingClientRect();
+      if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+        placeFillingAt(xPct, yPct);
+      }
+    } else if (state.step === 4) {
+      applySauce();
+    }
+  }
+
+  function renderControls() {
+    if (state.step === 1) {
+      stepControls.innerHTML = `
+        <button class="action-btn btn-primary" onclick="pourDough()">🥣 1. 倒麵糊攤平</button>
+      `;
+    } else if (state.step === 2) {
+      stepControls.innerHTML = `
+        <button class="action-btn btn-primary" onclick="startCooking()" ${state.isCooking ? "disabled" : ""}>
+          ${state.isCooking ? "🔥 煎烤中..." : "🔥 開始煎烤"}
+        </button>
+        <button class="action-btn btn-secondary" onclick="finishCooking()">✅ 完成煎烤</button>
+      `;
+    } else if (state.step === 3) {
+      stepControls.innerHTML = `
+        <button class="action-btn btn-primary" onclick="placeFillingAt()">🍓 放上所選餡料</button>
+        <button class="action-btn btn-ghost" onclick="clearFillings()">清空餡料</button>
+        <button class="action-btn btn-secondary" onclick="goToSauceStep()">➡️ 下一步：淋醬</button>
+      `;
+    } else if (state.step === 4) {
+      stepControls.innerHTML = `
+        <button class="action-btn btn-primary" onclick="applySauce()" ${state.sauceApplied ? "disabled" : ""}>
+          🍫 淋上醬汁
+        </button>
+      `;
+    } else if (state.step === 5) {
+      const foldedAlready = crepe.classList.contains("folded");
+      stepControls.innerHTML = `
+        <button class="action-btn btn-secondary" onclick="foldAndFinish()" ${foldedAlready ? "disabled" : ""}>
+          ${foldedAlready ? "✅ 已出餐" : "🥞 摺疊出餐！"}
+        </button>
+      `;
+    }
+  }
+
+  function resetGame() {
+    stopCookingInterval();
+    state.step = 1;
+    state.placedFillings = [];
+    state.sauceApplied = false;
+    state.cookProgress = 0;
+
+    crepe.classList.remove("spread", "folded");
+    crepe.style.background = "#fef3c7";
+    crepe.style.borderColor = "#fde68a";
+    fillingsLayer.innerHTML = "";
+    sauceLayer.innerHTML = "";
+    sauceLayer.classList.remove("show");
+    cookMeterWrap.classList.remove("show");
+    cookMeterFill.style.width = "0%";
+    cookPercentText.innerText = "0%";
+    resultBox.style.display = "none";
+
+    updateStepPills();
+    renderControls();
+    badge.innerText = "步驟 1：選好餅皮口味，按「倒麵糊」或點煎台";
+    hintText.innerText = "提示：放餡料時可以直接點餅皮，或按「放上所選餡料」";
+  }
+
+  updateStepPills();
+  renderControls();
 </script>
 </body>
 </html>

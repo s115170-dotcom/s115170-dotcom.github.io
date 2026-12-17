@@ -16,16 +16,16 @@
     }
     .container {
       background: #ffffff;
-      max-width: 920px;
+      max-width: 960px;
       width: 100%;
       border-radius: 22px;
       padding: 28px;
       box-shadow: 0 12px 32px rgba(67, 40, 24, 0.12);
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: 1fr 1.3fr;
       gap: 28px;
     }
-    @media (max-width: 740px) {
+    @media (max-width: 780px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -125,8 +125,8 @@
 
     /* 煎台圓盤 */
     .griddle {
-      width: 224px;
-      height: 224px;
+      width: 232px;
+      height: 232px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #4b5563, #1f2937 75%, #111827);
       border: 6px solid #374151;
@@ -155,8 +155,8 @@
 
     /* 可麗餅本體 */
     .crepe {
-      width: 188px;
-      height: 188px;
+      width: 196px;
+      height: 196px;
       border-radius: 50%;
       background: #fef3c7;
       border: 3px solid #fde68a;
@@ -184,7 +184,7 @@
       box-shadow: 0 8px 18px rgba(67, 40, 24, 0.28);
     }
 
-    /* 餡料層 */
+    /* 餡料層與造型 */
     .fillings-layer {
       position: relative;
       width: 100%;
@@ -192,18 +192,127 @@
       z-index: 2;
       pointer-events: none;
     }
-    .topping-chip {
+    .item-piece {
       position: absolute;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: bold;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
-      animation: dropTopping 0.35s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+      transform-origin: center;
+      animation: dropPiece 0.34s cubic-bezier(0.34, 1.45, 0.64, 1) both;
     }
-    @keyframes dropTopping {
-      0% { transform: translateY(-35px) scale(0.7); opacity: 0; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
+    @keyframes dropPiece {
+      0% { opacity: 0; scale: 0.4; }
+      100% { opacity: 1; scale: 1; }
+    }
+
+    /* 1. 草莓造型 */
+    .piece-strawberry {
+      width: 16px;
+      height: 18px;
+      background: radial-gradient(circle at 35% 35%, #ff5c77, #d90429);
+      border-radius: 50% 50% 45% 45% / 35% 35% 65% 65%;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.22);
+    }
+    .piece-strawberry::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 3px;
+      width: 10px;
+      height: 5px;
+      background: #22c55e;
+      border-radius: 50% 50% 20% 20%;
+    }
+
+    /* 2. 香蕉切片造型 */
+    .piece-banana {
+      width: 18px;
+      height: 18px;
+      background: #fef08a;
+      border: 3px solid #eab308;
+      border-radius: 50%;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.16);
+    }
+    .piece-banana::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: rgba(202, 138, 4, 0.25);
+    }
+
+    /* 3. 卡士達醬球造型 */
+    .piece-custard {
+      width: 22px;
+      height: 16px;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b);
+      border-radius: 50% 50% 42% 42%;
+      box-shadow: 0 2px 4px rgba(146, 64, 14, 0.25);
+    }
+
+    /* 4. 香草冰淇淋球造型 */
+    .piece-icecream {
+      width: 24px;
+      height: 22px;
+      background: radial-gradient(circle at 32% 28%, #ffffff, #e2e8f0 85%);
+      border: 1px solid #cbd5e1;
+      border-radius: 48% 52% 45% 55%;
+      box-shadow: 0 3px 5px rgba(15, 23, 42, 0.22);
+    }
+    .piece-icecream::after {
+      content: "· ·";
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      font-size: 9px;
+      color: #475569;
+      letter-spacing: 1px;
+    }
+
+    /* 5. 藍莓造型 */
+    .piece-blueberry {
+      width: 12px;
+      height: 12px;
+      background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 6. Oreo 餅乾碎造型 */
+    .piece-oreo {
+      width: 15px;
+      height: 12px;
+      background: #1e1b18;
+      border-bottom: 3px solid #f8fafc;
+      border-radius: 3px 5px 2px 4px;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+    }
+
+    /* 7. 玉米粒造型 */
+    .piece-corn {
+      width: 9px;
+      height: 11px;
+      background: linear-gradient(180deg, #fde047, #eab308);
+      border-radius: 45% 45% 35% 35%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    /* 8. 起司片造型 */
+    .piece-cheese {
+      width: 24px;
+      height: 18px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      border: 1px solid #d97706;
+      border-radius: 3px;
+      box-shadow: 0 2px 4px rgba(120, 53, 15, 0.24);
+    }
+    .piece-cheese::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(180, 83, 9, 0.28);
+      box-shadow: 9px 5px 0 rgba(180, 83, 9, 0.25);
     }
 
     /* 醬汁層 */
@@ -220,7 +329,7 @@
     }
     .sauce-drizzle {
       position: absolute;
-      inset: 16%;
+      inset: 14%;
       border-radius: 50%;
       border: 5px dashed transparent;
       animation: drizzleSpin 0.5s ease forwards;
@@ -258,13 +367,13 @@
     .btn-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
     button.choice {
       border: 2px solid #e6ccb2;
       background: #ffffff;
       color: #432818;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 20px;
       cursor: pointer;
       font-size: 13px;
@@ -382,14 +491,14 @@
       </div>
     </div>
 
-    <div class="griddle" id="griddle" onclick="handleGriddleClick()">
+    <div class="griddle" id="griddle" onclick="handleGriddleClick(event)">
       <div class="crepe" id="crepe">
         <div class="fillings-layer" id="fillingsLayer"></div>
         <div class="sauce-layer" id="sauceLayer"></div>
       </div>
     </div>
 
-    <div class="hint-text" id="hintText">提示：放餡料時可以直接點餅皮，或按「放上這項餡料」</div>
+    <div class="hint-text" id="hintText">提示：放餡料時可以直接點餅皮，或按「放上所選餡料」</div>
   </div>
 
   <div>
@@ -405,12 +514,16 @@
     </div>
 
     <div class="option-group">
-      <label class="title">餡料選擇（步驟 3 自己鋪上去）</label>
+      <label class="title">餡料選擇（共 8 種，點餅皮或按鈕鋪上去）</label>
       <div class="btn-group" id="fillingGroup">
-        <button class="choice active" data-type="strawberry" data-name="草莓" data-icon="🍓草莓" data-bg="#ffe4e6" data-fg="#be123c" data-cal="55">🍓 草莓 (+55)</button>
-        <button class="choice" data-type="banana" data-name="香蕉" data-icon="🍌香蕉" data-bg="#fef9c3" data-fg="#854d0e" data-cal="85">🍌 香蕉 (+85)</button>
-        <button class="choice" data-type="custard" data-name="卡士達" data-icon="🍮卡士達" data-bg="#fef3c7" data-fg="#92400e" data-cal="110">🍮 卡士達 (+110)</button>
-        <button class="choice" data-type="icecream" data-name="香草冰淇淋" data-icon="🍨冰淇淋" data-bg="#f1f5f9" data-fg="#1e293b" data-cal="140">🍨 冰淇淋 (+140)</button>
+        <button class="choice active" data-type="strawberry" data-name="草莓" data-cal="55">🍓 草莓 (+55)</button>
+        <button class="choice" data-type="banana" data-name="香蕉切片" data-cal="85">🍌 香蕉片 (+85)</button>
+        <button class="choice" data-type="custard" data-name="卡士達" data-cal="110">🍮 卡士達 (+110)</button>
+        <button class="choice" data-type="icecream" data-name="香草冰淇淋" data-cal="140">🍨 冰淇淋 (+140)</button>
+        <button class="choice" data-type="blueberry" data-name="藍莓" data-cal="45">🫐 藍莓 (+45)</button>
+        <button class="choice" data-type="oreo" data-name="Oreo碎" data-cal="95">🍪 Oreo碎 (+95)</button>
+        <button class="choice" data-type="corn" data-name="玉米粒" data-cal="65">🌽 玉米粒 (+65)</button>
+        <button class="choice" data-type="cheese" data-name="起司片" data-cal="105">🧀 起司片 (+105)</button>
       </div>
     </div>
 
@@ -425,9 +538,7 @@
     </div>
 
     <div class="action-panel">
-      <div class="action-row" id="stepControls">
-        <!-- 由 JS 依目前步驟動態切換可按的動作 -->
-      </div>
+      <div class="action-row" id="stepControls"></div>
       <div class="action-row" style="margin-top: 10px;">
         <button class="action-btn btn-ghost" onclick="resetGame()">🔄 重新做一份</button>
       </div>
@@ -443,14 +554,18 @@
 
 <script>
   const FILLING_DEFS = {
-    strawberry: { type: "strawberry", name: "草莓", icon: "🍓草莓", bg: "#ffe4e6", fg: "#be123c", cal: 55 },
-    banana:     { type: "banana", name: "香蕉", icon: "🍌香蕉", bg: "#fef9c3", fg: "#854d0e", cal: 85 },
-    custard:    { type: "custard", name: "卡士達", icon: "🍮卡士達", bg: "#fef3c7", fg: "#92400e", cal: 110 },
-    icecream:   { type: "icecream", name: "香草冰淇淋", icon: "🍨冰淇淋", bg: "#f1f5f9", fg: "#1e293b", cal: 140 }
+    strawberry: { type: "strawberry", name: "草莓", pieceClass: "piece-strawberry", count: 4, cal: 55 },
+    banana:     { type: "banana", name: "香蕉切片", pieceClass: "piece-banana", count: 4, cal: 85 },
+    custard:    { type: "custard", name: "卡士達", pieceClass: "piece-custard", count: 3, cal: 110 },
+    icecream:   { type: "icecream", name: "香草冰淇淋", pieceClass: "piece-icecream", count: 2, cal: 140 },
+    blueberry:  { type: "blueberry", name: "藍莓", pieceClass: "piece-blueberry", count: 7, cal: 45 },
+    oreo:       { type: "oreo", name: "Oreo碎", pieceClass: "piece-oreo", count: 6, cal: 95 },
+    corn:       { type: "corn", name: "玉米粒", pieceClass: "piece-corn", count: 9, cal: 65 },
+    cheese:     { type: "cheese", name: "起司片", pieceClass: "piece-cheese", count: 2, cal: 105 }
   };
 
   const state = {
-    step: 1, // 1:倒麵糊 2:煎烤 3:放餡料 4:淋醬 5:摺疊完成
+    step: 1,
     dough: { name: "原味奶香餅皮", cal: 140 },
     selectedFillingKey: "strawberry",
     placedFillings: [],
@@ -474,7 +589,6 @@
   const cookPercentText = document.getElementById("cookPercentText");
   const resultBox = document.getElementById("resultBox");
 
-  // 餅皮口味選擇
   document.getElementById("doughGroup").addEventListener("click", (e) => {
     if (state.step !== 1 || !e.target.classList.contains("choice")) return;
     document.querySelectorAll("#doughGroup .choice").forEach(b => b.classList.remove("active"));
@@ -482,7 +596,6 @@
     state.dough = { name: e.target.dataset.name, cal: Number(e.target.dataset.cal) };
   });
 
-  // 餡料按鈕選擇
   document.getElementById("fillingGroup").addEventListener("click", (e) => {
     if (!e.target.classList.contains("choice")) return;
     document.querySelectorAll("#fillingGroup .choice").forEach(b => b.classList.remove("active"));
@@ -490,7 +603,6 @@
     state.selectedFillingKey = e.target.dataset.type;
   });
 
-  // 淋醬按鈕選擇
   document.getElementById("sauceGroup").addEventListener("click", (e) => {
     if (state.sauceApplied || !e.target.classList.contains("choice")) return;
     document.querySelectorAll("#sauceGroup .choice").forEach(b => b.classList.remove("active"));
@@ -516,7 +628,6 @@
     cookMeterFill.style.width = `${p}%`;
     cookPercentText.innerText = `${p}%`;
 
-    // 熟度 0% -> 淺麵糊色，熟度 100% -> 金黃焦香色
     if (p < 50) {
       crepe.style.background = "#fef08a";
       crepe.style.borderColor = "#fde047";
@@ -537,7 +648,7 @@
     updateCookVisual();
     renderControls();
     updateStepPills();
-    badge.innerText = "步驟 2：按住「煎烤餅皮」或點煎台，控制熟度！";
+    badge.innerText = "步驟 2：按「開始煎烤」或點煎台，控制熟度！";
     hintText.innerText = "建議烤到 65%～85% 金黃色最剛好，熟了就按「完成煎烤」";
   }
 
@@ -572,8 +683,8 @@
     state.step = 3;
     renderControls();
     updateStepPills();
-    badge.innerText = "步驟 3：自己鋪餡料！點餅皮或按「放上餡料」";
-    hintText.innerText = "想加幾樣就加幾樣，鋪好後按「進入淋醬」";
+    badge.innerText = "步驟 3：點餅皮或按「放上所選餡料」鋪料！";
+    hintText.innerText = "每次放料都會生成專屬造型，想加幾樣都可以";
   }
 
   function placeFillingAt(xPercent, yPercent) {
@@ -581,22 +692,28 @@
     const def = FILLING_DEFS[state.selectedFillingKey];
     state.placedFillings.push(def);
 
-    const chip = document.createElement("div");
-    chip.className = "topping-chip";
-    chip.innerText = def.icon;
-    chip.style.background = def.bg;
-    chip.style.color = def.fg;
+    for (let i = 0; i < def.count; i++) {
+      const piece = document.createElement("div");
+      piece.className = `item-piece ${def.pieceClass}`;
 
-    const left = xPercent !== undefined ? Math.max(12, Math.min(68, xPercent - 12)) : (14 + Math.random() * 54);
-    const top = yPercent !== undefined ? Math.max(14, Math.min(72, yPercent - 8)) : (16 + Math.random() * 54);
-    const rot = Math.round((Math.random() - 0.5) * 24);
+      const baseX = xPercent !== undefined ? xPercent : (25 + Math.random() * 50);
+      const baseY = yPercent !== undefined ? yPercent : (25 + Math.random() * 50);
 
-    chip.style.left = `${left}%`;
-    chip.style.top = `${top}%`;
-    chip.style.transform = `rotate(${rot}deg)`;
-    fillingsLayer.appendChild(chip);
+      const jitterX = (Math.random() - 0.5) * 26;
+      const jitterY = (Math.random() - 0.5) * 26;
+      const left = Math.max(14, Math.min(76, baseX + jitterX));
+      const top = Math.max(16, Math.min(76, baseY + jitterY));
+      const rot = Math.round((Math.random() - 0.5) * 60);
 
-    hintText.innerText = `已鋪上 ${state.placedFillings.length} 份餡料，繼續點或按「進入淋醬」`;
+      piece.style.left = `${left}%`;
+      piece.style.top = `${top}%`;
+      piece.style.transform = `rotate(${rot}deg)`;
+      piece.style.animationDelay = `${i * 0.03}s`;
+
+      fillingsLayer.appendChild(piece);
+    }
+
+    hintText.innerText = `已加入「${def.name}」，目前共 ${state.placedFillings.length} 份配料`;
   }
 
   function clearFillings() {
@@ -652,7 +769,7 @@
     let comment = "";
     if (totalCal <= 240) {
       comment = `🌿 輕食系可麗餅（${donenessText}），吃完不會太有罪惡感！`;
-    } else if (totalCal <= 400) {
+    } else if (totalCal <= 420) {
       comment = `😋 甜度與飽足感很均衡（${donenessText}），下午茶剛剛好！`;
     } else {
       comment = `🚨 豪華爆餡系（${donenessText}），料多實在超滿足！`;

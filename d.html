@@ -207,7 +207,7 @@
       opacity: 1;
     }
 
-    /* 捲起來包住內餡：變圓筒/錐捲狀，並用外層餅皮色蓋住內餡 */
+    /* 捲起來包住內餡 */
     .crepe.rolled {
       width: 126px;
       height: 204px;
@@ -219,7 +219,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: var(--outer-shell, linear-gradient(90deg, rgba(255,255,255,0.18), transparent 45%, rgba(0,0,0,0.14)));
+      background: linear-gradient(90deg, rgba(255,255,255,0.18), transparent 45%, rgba(0,0,0,0.14));
       border-radius: inherit;
       z-index: 5;
       pointer-events: none;
@@ -231,12 +231,64 @@
       transition: opacity 0.22s ease, transform 0.35s ease;
     }
 
-    /* 餡料層與造型 */
+    /* 淋醬展示層：醬汁底＋螺旋線（在餡料下方打底） */
+    .sauce-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .sauce-layer.show {
+      opacity: 1;
+    }
+    .sauce-base-pool {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: var(--sauce-base, transparent);
+      transform: scale(0.2);
+      opacity: 0;
+      animation: poolSpread 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes poolSpread {
+      0% { transform: scale(0.2); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .sauce-swirl-outer {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      border-top: 6px solid var(--sauce-color);
+      border-right: 6px solid var(--sauce-color);
+      border-bottom: 4px solid transparent;
+      border-left: 4px solid transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+      animation: saucePourIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+    .sauce-swirl-inner {
+      position: absolute;
+      inset: 30%;
+      border-radius: 50%;
+      border-top: 5px solid var(--sauce-color);
+      border-left: 5px solid var(--sauce-color);
+      border-bottom: 3px solid transparent;
+      border-right: 3px solid transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.24));
+      animation: saucePourIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+    @keyframes saucePourIn {
+      0% { transform: scale(0.3) rotate(-65deg); opacity: 0; }
+      100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
+    }
+
+    /* 餡料層與造型（疊在醬汁上方） */
     .fillings-layer {
       position: relative;
       width: 100%;
       height: 100%;
-      z-index: 2;
+      z-index: 3;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.35s ease;
     }
@@ -361,58 +413,6 @@
       border-radius: 50%;
       background: rgba(180, 83, 9, 0.28);
       box-shadow: 9px 5px 0 rgba(180, 83, 9, 0.25);
-    }
-
-    /* 淋醬展示層：醬汁底＋螺旋線 */
-    .sauce-layer {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .sauce-layer.show {
-      opacity: 1;
-    }
-    .sauce-base-pool {
-      position: absolute;
-      inset: 14%;
-      border-radius: 50%;
-      background: var(--sauce-base, transparent);
-      transform: scale(0.2);
-      opacity: 0;
-      animation: poolSpread 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes poolSpread {
-      0% { transform: scale(0.2); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .sauce-swirl-outer {
-      position: absolute;
-      inset: 14%;
-      border-radius: 50%;
-      border-top: 6px solid var(--sauce-color);
-      border-right: 6px solid var(--sauce-color);
-      border-bottom: 4px solid transparent;
-      border-left: 4px solid transparent;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
-      animation: saucePourIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-    }
-    .sauce-swirl-inner {
-      position: absolute;
-      inset: 30%;
-      border-radius: 50%;
-      border-top: 5px solid var(--sauce-color);
-      border-left: 5px solid var(--sauce-color);
-      border-bottom: 3px solid transparent;
-      border-right: 3px solid transparent;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.24));
-      animation: saucePourIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
-    }
-    @keyframes saucePourIn {
-      0% { transform: scale(0.3) rotate(-65deg); opacity: 0; }
-      100% { transform: scale(1) rotate(0deg); opacity: 0.95; }
     }
 
     .hint-text {
@@ -552,8 +552,8 @@
     <div class="steps-bar">
       <div class="step-pill active" id="pill1">1. 倒麵糊</div>
       <div class="step-pill" id="pill2">2. 煎烤</div>
-      <div class="step-pill" id="pill3">3. 放餡料</div>
-      <div class="step-pill" id="pill4">4. 淋醬</div>
+      <div class="step-pill" id="pill3">3. 淋醬</div>
+      <div class="step-pill" id="pill4">4. 放餡料</div>
       <div class="step-pill" id="pill5">5. 捲起</div>
     </div>
 
@@ -571,13 +571,13 @@
       <div class="sauce-pour-stream" id="saucePourStream"></div>
       <div class="griddle" id="griddle" onclick="handleGriddleClick(event)">
         <div class="crepe" id="crepe">
-          <div class="fillings-layer" id="fillingsLayer"></div>
           <div class="sauce-layer" id="sauceLayer"></div>
+          <div class="fillings-layer" id="fillingsLayer"></div>
         </div>
       </div>
     </div>
 
-    <div class="hint-text" id="hintText">提示：放餡料時可以直接點餅皮，或按「放上所選餡料」</div>
+    <div class="hint-text" id="hintText">提示：先淋醬打底，再把餡料鋪上去，最後捲起來出餐</div>
   </div>
 
   <div>
@@ -593,7 +593,17 @@
     </div>
 
     <div class="option-group">
-      <label class="title">餡料選擇（共 8 種，點餅皮或按鈕鋪上去）</label>
+      <label class="title">淋醬選擇（步驟 3 先淋上去）</label>
+      <div class="btn-group" id="sauceGroup">
+        <button class="choice" data-name="不加醬" data-color="transparent" data-base="transparent" data-cal="0">不加醬</button>
+        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-base="rgba(74, 37, 17, 0.34)" data-cal="75">🍫 巧克力醬</button>
+        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-base="rgba(217, 119, 6, 0.34)" data-cal="70">🍯 焦糖醬</button>
+        <button class="choice" data-name="煉乳" data-color="#fffbeb" data-base="rgba(255, 251, 235, 0.52)" data-cal="90">🥛 煉乳</button>
+      </div>
+    </div>
+
+    <div class="option-group">
+      <label class="title">餡料選擇（步驟 4 鋪在醬汁上，點餅皮或按鈕）</label>
       <div class="btn-group" id="fillingGroup">
         <button class="choice active" data-type="strawberry" data-name="草莓" data-cal="55">🍓 草莓 (+55)</button>
         <button class="choice" data-type="banana" data-name="香蕉切片" data-cal="85">🍌 香蕉片 (+85)</button>
@@ -603,16 +613,6 @@
         <button class="choice" data-type="oreo" data-name="Oreo碎" data-cal="95">🍪 Oreo碎 (+95)</button>
         <button class="choice" data-type="corn" data-name="玉米粒" data-cal="65">🌽 玉米粒 (+65)</button>
         <button class="choice" data-type="cheese" data-name="起司片" data-cal="105">🧀 起司片 (+105)</button>
-      </div>
-    </div>
-
-    <div class="option-group">
-      <label class="title">淋醬選擇（步驟 4 淋上去）</label>
-      <div class="btn-group" id="sauceGroup">
-        <button class="choice" data-name="不加醬" data-color="transparent" data-base="transparent" data-cal="0">不加醬</button>
-        <button class="choice active" data-name="巧克力醬" data-color="#4a2511" data-base="rgba(74, 37, 17, 0.34)" data-cal="75">🍫 巧克力醬</button>
-        <button class="choice" data-name="焦糖醬" data-color="#d97706" data-base="rgba(217, 119, 6, 0.34)" data-cal="70">🍯 焦糖醬</button>
-        <button class="choice" data-name="煉乳" data-color="#fffbeb" data-base="rgba(255, 251, 235, 0.52)" data-cal="90">🥛 煉乳</button>
       </div>
     </div>
 
@@ -646,10 +646,10 @@
   const state = {
     step: 1,
     dough: { name: "原味奶香餅皮", cal: 140 },
-    selectedFillingKey: "strawberry",
-    placedFillings: [],
     sauce: { name: "巧克力醬", color: "#4a2511", base: "rgba(74, 37, 17, 0.34)", cal: 75 },
     sauceApplied: false,
+    selectedFillingKey: "strawberry",
+    placedFillings: [],
     cookProgress: 0,
     isCooking: false
   };
@@ -659,8 +659,8 @@
   const badge = document.getElementById("statusBadge");
   const griddle = document.getElementById("griddle");
   const crepe = document.getElementById("crepe");
-  const fillingsLayer = document.getElementById("fillingsLayer");
   const sauceLayer = document.getElementById("sauceLayer");
+  const fillingsLayer = document.getElementById("fillingsLayer");
   const saucePourStream = document.getElementById("saucePourStream");
   const hintText = document.getElementById("hintText");
   const stepControls = document.getElementById("stepControls");
@@ -676,13 +676,6 @@
     state.dough = { name: e.target.dataset.name, cal: Number(e.target.dataset.cal) };
   });
 
-  document.getElementById("fillingGroup").addEventListener("click", (e) => {
-    if (!e.target.classList.contains("choice")) return;
-    document.querySelectorAll("#fillingGroup .choice").forEach(b => b.classList.remove("active"));
-    e.target.classList.add("active");
-    state.selectedFillingKey = e.target.dataset.type;
-  });
-
   document.getElementById("sauceGroup").addEventListener("click", (e) => {
     if (state.sauceApplied || !e.target.classList.contains("choice")) return;
     document.querySelectorAll("#sauceGroup .choice").forEach(b => b.classList.remove("active"));
@@ -693,6 +686,13 @@
       base: e.target.dataset.base,
       cal: Number(e.target.dataset.cal)
     };
+  });
+
+  document.getElementById("fillingGroup").addEventListener("click", (e) => {
+    if (!e.target.classList.contains("choice")) return;
+    document.querySelectorAll("#fillingGroup .choice").forEach(b => b.classList.remove("active"));
+    e.target.classList.add("active");
+    state.selectedFillingKey = e.target.dataset.type;
   });
 
   function updateStepPills() {
@@ -764,12 +764,42 @@
     state.step = 3;
     renderControls();
     updateStepPills();
-    badge.innerText = "步驟 3：點餅皮或按「放上所選餡料」鋪料！";
-    hintText.innerText = "每次放料都會生成專屬造型，想加幾樣都可以";
+    badge.innerText = "步驟 3：先淋醬打底！按「淋上醬汁」或點餅皮";
+    hintText.innerText = "醬汁會從上方倒下來鋪成一層底，接著就能放餡料囉";
+  }
+
+  function applySauce() {
+    if (state.step !== 3 || state.sauceApplied) return;
+    state.sauceApplied = true;
+    sauceLayer.innerHTML = "";
+
+    if (state.sauce.color !== "transparent") {
+      saucePourStream.style.setProperty("--sauce-color", state.sauce.color);
+      saucePourStream.classList.add("pouring");
+
+      sauceLayer.style.setProperty("--sauce-color", state.sauce.color);
+      sauceLayer.style.setProperty("--sauce-base", state.sauce.base);
+      sauceLayer.innerHTML = `
+        <div class="sauce-base-pool"></div>
+        <div class="sauce-swirl-outer"></div>
+        <div class="sauce-swirl-inner"></div>
+      `;
+
+      setTimeout(() => {
+        saucePourStream.classList.remove("pouring");
+      }, 520);
+    }
+    sauceLayer.classList.add("show");
+
+    state.step = 4;
+    renderControls();
+    updateStepPills();
+    badge.innerText = "步驟 4：現在放餡料！點餅皮或按「放上所選餡料」";
+    hintText.innerText = "餡料會鋪在醬汁上，想加幾樣都可以，放好按「準備捲起」";
   }
 
   function placeFillingAt(xPercent, yPercent) {
-    if (state.step !== 3) return;
+    if (state.step !== 4) return;
     const def = FILLING_DEFS[state.selectedFillingKey];
     state.placedFillings.push(def);
 
@@ -798,49 +828,19 @@
   }
 
   function clearFillings() {
-    if (state.step !== 3) return;
+    if (state.step !== 4) return;
     state.placedFillings = [];
     fillingsLayer.innerHTML = "";
     hintText.innerText = "已清空餡料，重新點餅皮或按鈕鋪料";
   }
 
-  function goToSauceStep() {
-    if (state.step !== 3) return;
-    state.step = 4;
-    renderControls();
-    updateStepPills();
-    badge.innerText = "步驟 4：選好淋醬，按「淋上醬汁」或點餅皮";
-    hintText.innerText = "醬汁會從上方倒下來鋪成一層底，接著就能捲起來囉！";
-  }
-
-  function applySauce() {
-    if (state.step !== 4 || state.sauceApplied) return;
-    state.sauceApplied = true;
-    sauceLayer.innerHTML = "";
-
-    if (state.sauce.color !== "transparent") {
-      saucePourStream.style.setProperty("--sauce-color", state.sauce.color);
-      saucePourStream.classList.add("pouring");
-
-      sauceLayer.style.setProperty("--sauce-color", state.sauce.color);
-      sauceLayer.style.setProperty("--sauce-base", state.sauce.base);
-      sauceLayer.innerHTML = `
-        <div class="sauce-base-pool"></div>
-        <div class="sauce-swirl-outer"></div>
-        <div class="sauce-swirl-inner"></div>
-      `;
-
-      setTimeout(() => {
-        saucePourStream.classList.remove("pouring");
-      }, 520);
-    }
-    sauceLayer.classList.add("show");
-
+  function goToRollStep() {
+    if (state.step !== 4) return;
     state.step = 5;
     renderControls();
     updateStepPills();
-    badge.innerText = "步驟 5：按「捲起出餐！」把料包進餅皮裡";
-    hintText.innerText = "捲起來後料跟醬就會包在裡面，外層變成捲餅造型";
+    badge.innerText = "步驟 5：按「捲起出餐！」把醬跟料包進餅皮裡";
+    hintText.innerText = "最後一步，捲起來包住裡面的醬汁與餡料！";
   }
 
   function foldAndFinish() {
@@ -848,7 +848,7 @@
     saucePourStream.classList.remove("pouring");
     crepe.classList.add("rolled");
     updateStepPills();
-    badge.innerText = "🎉 捲起完成，料都包在裡面囉！";
+    badge.innerText = "🎉 捲起完成，醬跟料都包在裡面囉！";
     hintText.innerText = "完成！下方有熱量與出餐明細";
 
     const fillingCal = state.placedFillings.reduce((sum, f) => sum + f.cal, 0);
@@ -881,15 +881,15 @@
     } else if (state.step === 2) {
       if (!state.isCooking) startCooking();
       else finishCooking();
-    } else if (state.step === 3 && e) {
+    } else if (state.step === 3) {
+      applySauce();
+    } else if (state.step === 4 && e) {
       const rect = crepe.getBoundingClientRect();
       if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
         const xPct = ((e.clientX - rect.left) / rect.width) * 100;
         const yPct = ((e.clientY - rect.top) / rect.height) * 100;
         placeFillingAt(xPct, yPct);
       }
-    } else if (state.step === 4) {
-      applySauce();
     }
   }
 
@@ -907,15 +907,15 @@
       `;
     } else if (state.step === 3) {
       stepControls.innerHTML = `
-        <button class="action-btn btn-primary" onclick="placeFillingAt()">🍓 放上所選餡料</button>
-        <button class="action-btn btn-ghost" onclick="clearFillings()">清空餡料</button>
-        <button class="action-btn btn-secondary" onclick="goToSauceStep()">➡️ 下一步：淋醬</button>
-      `;
-    } else if (state.step === 4) {
-      stepControls.innerHTML = `
         <button class="action-btn btn-primary" onclick="applySauce()" ${state.sauceApplied ? "disabled" : ""}>
           🍫 淋上醬汁
         </button>
+      `;
+    } else if (state.step === 4) {
+      stepControls.innerHTML = `
+        <button class="action-btn btn-primary" onclick="placeFillingAt()">🍓 放上所選餡料</button>
+        <button class="action-btn btn-ghost" onclick="clearFillings()">清空餡料</button>
+        <button class="action-btn btn-secondary" onclick="goToRollStep()">➡️ 下一步：捲起</button>
       `;
     } else if (state.step === 5) {
       const rolledAlready = crepe.classList.contains("rolled");
@@ -949,7 +949,7 @@
     updateStepPills();
     renderControls();
     badge.innerText = "步驟 1：選好餅皮口味，按「倒麵糊」或點煎台";
-    hintText.innerText = "提示：放餡料時可以直接點餅皮，或按「放上所選餡料」";
+    hintText.innerText = "提示：先淋醬打底，再把餡料鋪上去，最後捲起來出餐";
   }
 
   updateStepPills();

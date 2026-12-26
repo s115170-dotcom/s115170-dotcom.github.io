@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>珠璣妙算 Mastermind</title>
+  <style>
+    :root {
+      --bg-wood-1: #5a3a22;
+      --bg-wood-2: #3d2514;
+      --board-bg: #585c60;
+      --board-dark: #3f4347;
+      --board-light: #71767b;
+      --tray-bg: #4b4f53;
+      --hole-bg: #1e2022;
+      --accent-orange: #ff6b2b;
+      --accent-silver: #e5e9ee;
+      --text-main: #f4f6f8;
+      --text-muted: #cfd4da;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: var(--text-main);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.02) 0px,
+          rgba(255, 255, 255, 0.02) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        linear-gradient(135deg, #6e482b 0%, var(--bg-wood-1) 45%, var(--bg-wood-2) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(25, 20, 16, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 10px 16px;
+      backdrop-filter: blur(6px);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .peg-sample {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.45), inset 2px 2px 4px rgba(255, 255, 255, 0.4);
+    }
+
+    .peg-sample.exact {
+      background: radial-gradient(circle at 35% 30%, #ff9b6a, var(--accent-orange) 60%, #b83b07);
+    }
+
+    .peg-sample.partial {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #cfd5dc 65%, #848c96);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, #52575c, #3b3f43);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: linear-gradient(180deg, #62686e, #454a4f);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #ff7e42, #d94c10);
+      border-color: #ffad87;
+    }
+
+    .btn.primary:hover {
+      background: linear-gradient(180deg, #ff915d, #e8581c);
+    }
+
+    .btn.active {
+      background: linear-gradient(180deg, #4b89dc, #2f5fa3);
+      border-color: #9ec5ff;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* 棋盤主體 */
+    .board {
+      width: 100%;
+      max-width: 920px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.08), transparent 45%),
+        linear-gradient(160deg, var(--board-light) 0%, var(--board-bg) 35%, var(--board-dark) 100%);
+      border-radius: 20px;
+      padding: 18px 20px 22px;
+      border: 3px solid #2b2e31;
+      box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        inset 0 2px 2px rgba(255, 255, 255, 0.25),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .board-grid {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .columns-wrap {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(46px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 4px 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .col.active-col {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.12), 0 0 14px rgba(255, 179, 102, 0.22);
+    }
+
+    .col-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #dfe4ea;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    .col.active-col .col-num {
+      color: #ffd384;
+    }
+
+    /* 回饋小孔 2x2 */
+    .feedback-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #42464a;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(255, 255, 255, 0.15);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      place-items: center;
+      padding: 5px;
+      gap: 4px;
+    }
+
+    .fb-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #1a1c1e;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.85);
+      transition: transform 0.2s;
+    }
+
+    .fb-hole.exact {
+      background: radial-gradient(circle at 35% 30%, #ff9b6a, var(--accent-orange) 60%, #b83b07);
+      box-shadow: inset -1px -1px 3px rgba(0, 0, 0, 0.45), 0 0 6px rgba(255, 107, 43, 0.55);
+      transform: scale(1.1);
+    }
+
+    .fb-hole.partial {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #d5dbe2 65%, #818993);
+      box-shadow: inset -1px -1px 3px rgba(0, 0, 0, 0.4), 0 0 4px rgba(255, 255, 255, 0.45);
+      transform: scale(1.05);
+    }
+
+    /* 4 個猜測插槽 */
+    .slots-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #4b4f53, #3c4044);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .slot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, #2b2e31 0%, var(--hole-bg) 70%, #0e0f10 100%);
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.9), 0 1px 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: box-shadow 0.15s;
+    }
+
+    .slot.selected::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+      animation: pulseRing 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 0.6; }
+    }
+
+    /* 密碼區與銀白色滑蓋 */
+    .secret-panel {
+      width: 82px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 6px 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #3c4044, #2f3235);
+      border: 2px solid #26292c;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .secret-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-top: 6px;
+    }
+
+    .secret-container {
+      position: relative;
+      width: 60px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: #232629;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .secret-slot {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #141618;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .secret-cover {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #cfd6de 0%, #f5f7fa 45%, #d6dce3 80%, #aab3bd 100%);
+      border: 1px solid #8a949f;
+      box-shadow: inset 2px 0 6px rgba(255, 255, 255, 0.8), 0 4px 12px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #4f5964;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      writing-mode: vertical-rl;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s;
+      z-index: 2;
+    }
+
+    .secret-cover.open {
+      transform: translateY(-108%);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    /* 彩珠設計（顏色 + 紋理，色弱友善） */
+    .marble {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      position: relative;
+      box-shadow:
+        inset -4px -5px 8px rgba(0, 0, 0, 0.5),
+        inset 3px 4px 7px rgba(255, 255, 255, 0.55),
+        0 3px 6px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .marble::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.55;
+    }
+
+    .marble::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      width: 11px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      transform: rotate(-28deg);
+    }
+
+    .marble.c0 {
+      background: radial-gradient(circle at 35% 30%, #66a3ff, #1f5edb 65%, #0c2b73);
+    }
+    .marble.c0::before {
+      background:
+        linear-gradient(90deg, transparent 42%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0.6) 55%, transparent 58%),
+        linear-gradient(0deg, transparent 42%, rgba(255,255,255,0.6) 45%, rgba(255,255,255,0.6) 55%, transparent 58%);
+    }
+
+    .marble.c1 {
+      background: radial-gradient(circle at 35% 30%, #ff7b7b, #d92626 65%, #750d0d);
+    }
+    .marble.c1::before {
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 5px,
+        rgba(255, 255, 255, 0.45) 5px,
+        rgba(255, 255, 255, 0.45) 8px
+      );
+    }
+
+    .marble.c2 {
+      background: radial-gradient(circle at 35% 30%, #6ee78f, #1b9e4b 65%, #0a4d22);
+    }
+    .marble.c2::before {
+      background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(255,255,255,0.55) 36%, rgba(255,255,255,0.55) 48%, transparent 52%);
+    }
+
+    .marble.c3 {
+      background: radial-gradient(circle at 35% 30%, #fff08a, #e0a800 68%, #7d5900);
+    }
+    .marble.c3::before {
+      background: conic-gradient(from 0deg, rgba(255,255,255,0.45) 0 45deg, transparent 45deg 90deg, rgba(255,255,255,0.45) 90deg 135deg, transparent 135deg 180deg, rgba(255,255,255,0.45) 180deg 225deg, transparent 225deg 270deg, rgba(255,255,255,0.45) 270deg 315deg, transparent 315deg 360deg);
+    }
+
+    .marble.c4 {
+      background: radial-gradient(circle at 35% 30%, #ff99f0, #b832a8 65%, #5c1054);
+    }
+    .marble.c4::before {
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 6px,
+        rgba(255, 255, 255, 0.45) 6px,
+        rgba(255, 255, 255, 0.45) 10px
+      );
+    }
+
+    .marble.c5 {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #cfd6de 68%, #7d8792);
+    }
+    .marble.c5::before {
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 6px,
+        rgba(80, 90, 100, 0.35) 6px,
+        rgba(80, 90, 100, 0.35) 9px
+      );
+    }
+
+    /* 底部珠盤與操作區 */
+    .bottom-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 14px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .palette-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .palette-btn:hover {
+      transform: scale(1.1);
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+    }
+
+    .palette-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-bar {
+      width: 100%;
+      max-width: 920px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8f9fa;
+      background: rgba(25, 20, 16, 0.52);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* 規則彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #2f3337;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      color: #ffd384;
+    }
+
+    .modal ul {
+      padding-left: 20px;
+      margin: 8px 0 16px;
+    }
+
+    @media (max-width: 680px) {
+      .board {
+        padding: 12px;
+      }
+      .columns-wrap {
+        grid-template-columns: repeat(8, 46px);
+      }
+      .secret-panel {
+        width: 66px;
+      }
+      .bottom-area {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="legend">
+      <div class="legend-item">
+        <span class="peg-sample exact"></span>
+        <span>全對：顏色與位置皆正確</span>
+      </div>
+      <div class="legend-item">
+        <span class="peg-sample partial"></span>
+        <span>半對：顏色正確、位置錯誤</span>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="toggleDupBtn" class="btn">允許重複：開</button>
+      <button id="toggleSoundBtn" class="btn active">音效：開</button>
+      <button id="rulesBtn" class="btn">規則</button>
+      <button id="newGameBtn" class="btn primary">新遊戲</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="board-grid">
+      <div id="columnsWrap" class="columns-wrap"></div>
+
+      <div class="secret-panel">
+        <div class="secret-label">密碼</div>
+        <div class="secret-container">
+          <div id="secretSlots" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <div id="secretCover" class="secret-cover">SECRET</div>
+        </div>
+        <div class="secret-label" style="font-size:11px;">◆</div>
+      </div>
+    </div>
+
+    <div class="bottom-area">
+      <div id="palette" class="palette"></div>
+      <div class="action-btns">
+        <button id="clearBtn" class="btn">清除此格</button>
+        <button id="resetRowBtn" class="btn">清空回合</button>
+        <button id="submitBtn" class="btn primary" disabled>提交猜測</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusBar" class="status-bar">第 1 回合：請從下方點選 4 顆彩珠填入孔洞（支援鍵盤 1~6、Enter 提交）</div>
+
+  <div id="rulesModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>遊戲規則｜珠璣妙算</h2>
+      <p>系統會在右側滑蓋後方隨機生成 <b>4 顆隱藏彩珠</b>，你共有 <b>8 回合</b> 可以破譯正確組合。</p>
+      <ul>
+        <li><b>橘色小珠（全對）</b>：有一顆彩珠的「顏色與位置」完全正確。</li>
+        <li><b>白色小珠（半對）</b>：有一顆彩珠的「顏色正確」，但放錯位置。</li>
+        <li>回饋區的小珠順序<b>不代表</b>實際對應孔位。</li>
+        <li><b>操作方式</b>：點擊下方彩珠自動填入目前選中格；點擊回合內任意孔洞可切換或清除；也可用鍵盤 <code>1~6</code> 選珠、<code>Backspace</code> 清除、<code>Enter</code> 提交。</li>
+      </ul>
+      <div style="text-align:right;">
+        <button id="closeRulesBtn" class="btn primary">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NUM_TURNS = 8;
+    const CODE_LEN = 4;
+    const NUM_COLORS = 6;
+    const COLOR_NAMES = ["藍色", "紅色", "綠色", "黃色", "紫色", "白色"];
+
+    let allowDuplicates = true;
+    let soundEnabled = true;
+    let secretCode = [];
+    let guesses = [];
+    let feedbacks = [];
+    let currentTurn = 0;
+    let selectedSlot = 0;
+    let gameOver = false;
+
+    const columnsWrap = document.getElementById("columnsWrap");
+    const secretSlotsEl = document.getElementById("secretSlots");
+    const secretCoverEl = document.getElementById("secretCover");
+    const paletteEl = document.getElementById("palette");
+    const statusBar = document.getElementById("statusBar");
+    const submitBtn = document.getElementById("submitBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const resetRowBtn = document.getElementById("resetRowBtn");
+    const toggleDupBtn = document.getElementById("toggleDupBtn");
+    const toggleSoundBtn = document.getElementById("toggleSoundBtn");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const rulesBtn = document.getElementById("rulesBtn");
+    const rulesModal = document.getElementById("rulesModal");
+    const closeRulesBtn = document.getElementById("closeRulesBtn");
+
+    // Web Audio API 擬真音效
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = "sine", vol = 0.12) {
+      if (!soundEnabled) return;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playPlaceSound() {
+      playTone(520, 0.06, "triangle", 0.14);
+    }
+
+    function playClearSound() {
+      playTone(260, 0.06, "sine", 0.1);
+    }
+
+    function playSubmitSound() {
+      playTone(390, 0.08, "triangle", 0.12);
+      setTimeout(() => playTone(520, 0.1, "triangle", 0.12), 70);
+    }
+
+    function playWinSound() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.22, "triangle", 0.15), i * 110);
+      });
+    }
+
+    function playLoseSound() {
+      [330, 293.66, 261.63].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.25, "sawtooth", 0.08), i * 160);
+      });
+    }
+
+    function generateSecret() {
+      const code = [];
+      if (allowDuplicates) {
+        for (let i = 0; i < CODE_LEN; i++) {
+          code.push(Math.floor(Math.random() * NUM_COLORS));
+        }
+      } else {
+        const pool = Array.from({ length: NUM_COLORS }, (_, i) => i);
+        for (let i = 0; i < CODE_LEN; i++) {
+          const idx = Math.floor(Math.random() * pool.length);
+          code.push(pool.splice(idx, 1)[0]);
+        }
+      }
+      return code;
+    }
+
+    function initGame() {
+      secretCode = generateSecret();
+      guesses = Array.from({ length: NUM_TURNS }, () => Array(CODE_LEN).fill(null));
+      feedbacks = Array.from({ length: NUM_TURNS }, () => null);
+      currentTurn = 0;
+      selectedSlot = 0;
+      gameOver = false;
+      secretCoverEl.classList.remove("open");
+      renderSecret();
+      renderBoard();
+      updateButtons();
+      statusBar.textContent = "第 1 回合：請從下方點選 4 顆彩珠填入孔洞（支援鍵盤 1~6、Enter 提交）";
+    }
+
+    function createMarbleEl(colorIdx) {
+      const m = document.createElement("div");
+      m.className = `marble c${colorIdx}`;
+      m.title = COLOR_NAMES[colorIdx];
+      return m;
+    }
+
+    function renderPalette() {
+      paletteEl.innerHTML = "";
+      for (let c = 0; c < NUM_COLORS; c++) {
+        const btn = document.createElement("button");
+        btn.className = "palette-btn";
+        btn.title = `${COLOR_NAMES[c]} (快捷鍵 ${c + 1})`;
+        btn.appendChild(createMarbleEl(c));
+        btn.addEventListener("click", () => placeColor(c));
+        paletteEl.appendChild(btn);
+      }
+    }
+
+    function renderSecret() {
+      secretSlotsEl.innerHTML = "";
+      for (let i = 0; i < CODE_LEN; i++) {
+        const slot = document.createElement("div");
+        slot.className = "secret-slot";
+        slot.appendChild(createMarbleEl(secretCode[i]));
+        secretSlotsEl.appendChild(slot);
+      }
+    }
+
+    function renderBoard() {
+      columnsWrap.innerHTML = "";
+      for (let t = 0; t < NUM_TURNS; t++) {
+        const col = document.createElement("div");
+        col.className = "col" + (!gameOver && t === currentTurn ? " active-col" : "");
+
+        const num = document.createElement("div");
+        num.className = "col-num";
+        num.textContent = t + 1;
+        col.appendChild(num);
+
+        // 回饋區
+        const fbBox = document.createElement("div");
+        fbBox.className = "feedback-box";
+        const fb = feedbacks[t];
+        for (let f = 0; f < CODE_LEN; f++) {
+          const h = document.createElement("div");
+          h.className = "fb-hole";
+          if (fb) {
+            if (f < fb.exact) h.classList.add("exact");
+            else if (f < fb.exact + fb.partial) h.classList.add("partial");
+          }
+          fbBox.appendChild(h);
+        }
+        col.appendChild(fbBox);
+
+        // 4 個彩珠孔洞
+        const slotsBox = document.createElement("div");
+        slotsBox.className = "slots-box";
+        for (let s = 0; s < CODE_LEN; s++) {
+          const slot = document.createElement("div");
+          slot.className = "slot";
+          if (!gameOver && t === currentTurn && s === selectedSlot) {
+            slot.classList.add("selected");
+          }
+          const val = guesses[t][s];
+          if (val !== null) {
+            slot.appendChild(createMarbleEl(val));
+          }
+          slot.addEventListener("click", () => {
+            if (gameOver || t !== currentTurn) return;
+            if (selectedSlot === s && guesses[t][s] !== null) {
+              guesses[t][s] = null;
+              playClearSound();
+            } else {
+              selectedSlot = s;
+            }
+            renderBoard();
+            updateButtons();
+          });
+          slotsBox.appendChild(slot);
+        }
+        col.appendChild(slotsBox);
+        columnsWrap.appendChild(col);
+      }
+    }
+
+    function placeColor(colorIdx) {
+      if (gameOver) return;
+      guesses[currentTurn][selectedSlot] = colorIdx;
+      playPlaceSound();
+
+      // 自動跳到下一個空洞
+      const row = guesses[currentTurn];
+      let nextIdx = -1;
+      for (let i = 1; i <= CODE_LEN; i++) {
+        const idx = (selectedSlot + i) % CODE_LEN;
+        if (row[idx] === null) {
+          nextIdx = idx;
+          break;
+        }
+      }
+      if (nextIdx !== -1) {
+        selectedSlot = nextIdx;
+      } else {
+        selectedSlot = (selectedSlot + 1) % CODE_LEN;
+      }
+
+      renderBoard();
+      updateButtons();
+    }
+
+    function evaluateGuess(guess, secret) {
+      let exact = 0;
+      const secretLeft = [];
+      const guessLeft = [];
+
+      for (let i = 0; i < CODE_LEN; i++) {
+        if (guess[i] === secret[i]) {
+          exact++;
+        } else {
+          secretLeft.push(secret[i]);
+          guessLeft.push(guess[i]);
+        }
+      }
+
+      let partial = 0;
+      for (const g of guessLeft) {
+        const idx = secretLeft.indexOf(g);
+        if (idx !== -1) {
+          partial++;
+          secretLeft.splice(idx, 1);
+        }
+      }
+
+      return { exact, partial };
+    }
+
+    function submitGuess() {
+      if (gameOver) return;
+      const row = guesses[currentTurn];
+      if (row.includes(null)) return;
+
+      const fb = evaluateGuess(row, secretCode);
+      feedbacks[currentTurn] = fb;
+
+      if (fb.exact === CODE_LEN) {
+        gameOver = true;
+        secretCoverEl.classList.add("open");
+        playWinSound();
+        statusBar.textContent = `恭喜破譯成功！你只用了 ${currentTurn + 1} 回合就解開密碼！`;
+      } else if (currentTurn === NUM_TURNS - 1) {
+        gameOver = true;
+        secretCoverEl.classList.add("open");
+        playLoseSound();
+        statusBar.textContent = "挑戰結束！8 回合已用完，右側滑蓋已揭曉正確答案。";
+      } else {
+        playSubmitSound();
+        statusBar.textContent = `第 ${currentTurn + 1} 回合結果：橘珠 ${fb.exact}（全對）、白珠 ${fb.partial}（半對）。進入第 ${currentTurn + 2} 回合！`;
+        currentTurn++;
+        selectedSlot = 0;
+      }
+
+      renderBoard();
+      updateButtons();
+    }
+
+    function updateButtons() {
+      const rowFull = !gameOver && guesses[currentTurn].every((v) => v !== null);
+      submitBtn.disabled = !rowFull;
+      clearBtn.disabled = gameOver;
+      resetRowBtn.disabled = gameOver;
+    }
+
+    // 事件綁定
+    submitBtn.addEventListener("click", submitGuess);
+
+    clearBtn.addEventListener("click", () => {
+      if (gameOver) return;
+      guesses[currentTurn][selectedSlot] = null;
+      playClearSound();
+      renderBoard();
+      updateButtons();
+    });
+
+    resetRowBtn.addEventListener("click", () => {
+      if (gameOver) return;
+      guesses[currentTurn].fill(null);
+      selectedSlot = 0;
+      playClearSound();
+      renderBoard();
+      updateButtons();
+    });
+
+    toggleDupBtn.addEventListener("click", () => {
+      allowDuplicates = !allowDuplicates;
+      toggleDupBtn.textContent = `允許重複：${allowDuplicates ? "開" : "關"}`;
+      initGame();
+    });
+
+    toggleSoundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      toggleSoundBtn.textContent = `音效：${soundEnabled ? "開" : "關"}`;
+      toggleSoundBtn.classList.toggle("active", soundEnabled);
+    });
+
+    newGameBtn.addEventListener("click", initGame);
+
+    rulesBtn.addEventListener("click", () => rulesModal.classList.add("show"));
+    closeRulesBtn.addEventListener("click", () => rulesModal.classList.remove("show"));
+    rulesModal.addEventListener("click", (e) => {
+      if (e.target === rulesModal) rulesModal.classList.remove("show");
+    });
+
+    // 鍵盤操作
+    window.addEventListener("keydown", (e) => {
+      if (rulesModal.classList.contains("show")) {
+        if (e.key === "Escape") rulesModal.classList.remove("show");
+        return;
+      }
+      if (gameOver) return;
+
+      if (e.key >= "1" && e.key <= "6") {
+        placeColor(parseInt(e.key, 10) - 1);
+      } else if (e.key === "Enter") {
+        submitGuess();
+      } else if (e.key === "Backspace" || e.key === "Delete") {
+        guesses[currentTurn][selectedSlot] = null;
+        playClearSound();
+        renderBoard();
+        updateButtons();
+      } else if (e.key === "ArrowUp") {
+        selectedSlot = (selectedSlot - 1 + CODE_LEN) % CODE_LEN;
+        renderBoard();
+      } else if (e.key === "ArrowDown") {
+        selectedSlot = (selectedSlot + 1) % CODE_LEN;
+        renderBoard();
+      }
+    });
+
+    renderPalette();
+    initGame();
+  </script>
+</body>
+</html>
